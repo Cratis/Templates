@@ -26,14 +26,14 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Cratis" Version="*" />
+        <PackageReference Include="Cratis" Version="25.*" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(CratisDatabase)' == 'MongoDB'">
-        <PackageReference Include="Cratis.Arc.MongoDB" Version="*" />
+        <PackageReference Include="Cratis.Arc.MongoDB" Version="25.*" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(CratisDatabase)' != 'MongoDB'">
-        <PackageReference Include="Cratis.Arc.EntityFrameworkCore" Version="*" />
+        <PackageReference Include="Cratis.Arc.EntityFrameworkCore" Version="25.*" />
     </ItemGroup>
 </Project>
