@@ -123,7 +123,7 @@ CratisApp/
 
 ## Versions
 
-`io.cratis.arc` (the Gradle plugin) and `io.cratis:cratis` (the one dependency that bundles Arc, its Spring Boot wiring, and the Chronicle client) are requested as `latest.release`. Gradle resolves them when it builds, and the Chronicle client version follows from the Arc release. Gradle caches a dynamic version for up to 24 hours by default; `./gradlew build --refresh-dependencies` picks up a newer release immediately. For a reproducible or production build, replace `latest.release` with the exact version you tested, keeping the plugin and the dependency on the same version, or enable Gradle dependency locking.
+`io.cratis.arc` (the Gradle plugin) and `io.cratis:cratis` (the one dependency that bundles Arc, its Spring Boot wiring, and the Chronicle client) are requested as `7.+`: the newest 7.x release, the Arc major whose generated TypeScript proxies match the `@cratis/arc` 22.x packages in `package.json`. Moving to another major means moving both together; `verify-arc-major.sh` in the Templates repository checks the pairing. Gradle resolves them when it builds, and the Chronicle client version follows from the Arc release. Gradle caches a dynamic version for up to 24 hours by default; `./gradlew build --refresh-dependencies` picks up a newer release immediately. For a reproducible or production build, replace `7.+` with the exact version you tested, keeping the plugin and the dependency on the same version, or enable Gradle dependency locking.
 
 | Dependency | Version |
 | ---------- | ------- |

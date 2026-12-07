@@ -58,7 +58,7 @@ The full-stack templates (`cratis` in C#, Kotlin, or Java, and `cratis-aspire`) 
 ## Package versions
 
 - **.NET templates.** The template source references Cratis packages with a floating `Version="*"`. Post-creation actions request package additions without an explicit version and can continue after an error. Inspect the generated `.csproj` and the post-action output before treating the resolved package versions as your starting point.
-- **Kotlin and Java templates.** `build.gradle.kts` requests the Arc Gradle plugin (`io.cratis.arc`) and the `io.cratis:cratis` dependency as `latest.release`. Treat `io.cratis:cratis` as a dependency declaration to resolve, and use the JVM guide for backend setup instead of copying the C# walkthrough. Gradle caches a dynamic version for up to 24 hours by default; `./gradlew build --refresh-dependencies` picks up a release published since. For reproducible builds, replace `latest.release` with an exact version, or use Gradle dependency locking.
+- **Kotlin and Java templates.** `build.gradle.kts` requests the Arc Gradle plugin (`io.cratis.arc`) and the `io.cratis:cratis` dependency as `7.+`, the Arc major whose generated proxies match the template's `@cratis/arc` 22.x packages. Treat `io.cratis:cratis` as a dependency declaration to resolve, and use the JVM guide for backend setup instead of copying the C# walkthrough. Gradle caches a dynamic version for up to 24 hours by default; `./gradlew build --refresh-dependencies` picks up a release published since. For reproducible builds, replace `7.+` with an exact version, or use Gradle dependency locking.
 - **Frontend.** `package.json` uses caret ranges. Commit the lockfile your package manager writes to record exactly what you installed.
 
 ## Project names with dots

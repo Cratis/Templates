@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Copyright (c) Cratis. All rights reserved.
+# Licensed under the MIT license. See LICENSE file in the project root for full license information.
+set -euo pipefail
+
+# The templates generate TypeScript proxies at build time and those proxies import from the @cratis/arc npm packages,
+# so a scaffolded frontend only compiles when the generator and the npm packages belong together:
+# - .NET templates: the proxy generator ships in the NuGet Arc packages, which share their major with @cratis/arc.
+#   NuGet must name it as "<major>.*" or an exact version.
+# - JVM templates: the proxies come from the io.cratis.arc Gradle plugin, versioned on its own. Its version must name
+#   a major ("<major>.+" or an exact version), and GRADLE_PLUGIN_ARC_NPM_MAJOR below records the @cratis/arc major
+#   the Arc.Kotlin contract tests run that plugin major against (ContractTests/TypeScript/package.json).
+# npm must name a major as "^<major>.<minor>.<patch>" or an exact version. A floating "*" or "latest.release" would
+# pick up the next major on its own.
+# Usage: ./verify-arc-major.sh [template-directory]...
+# Defaults to every template that ships a frontend.
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ $# -eq 0 ]]; then
+    set -- "$repo_root/Templates/Cratis" "$repo_root/Templates/CratisAspire/CratisAspire" \
+        "$repo_root/Templates/Cratis.Java" "$repo_root/Templates/Cratis.Kotlin"
+fi
+
+python3 - "$@" <<'PY'
+import json, pathlib, re, sys
+import xml.etree.ElementTree as ElementTree
+
+# io.cratis.arc Gradle plugin major -> @cratis/arc npm major its generated proxies are contract-tested against.
+GRADLE_PLUGIN_ARC_NPM_MAJOR = {7: 22}
+
+NUGET_PACKAGE = re.compile(r'^Cratis(\.Arc(\..+)?)?$')
+NPM_PACKAGE = re.compile(r'^@cratis/(arc(\..+)?|eslint-plugin-arc)$')
+NUGET_VERSION = re.compile(r'^\[?(\d+)\.(\*|\d+\.(\*|\d+))\]?$')
+NPM_VERSION = re.compile(r'^[\^~]?(\d+)\.\d+\.\d+$')
+GRADLE_PLUGIN = re.compile(r'id\("io\.cratis\.arc"\)\s+version\s+"([^"]*)"')
+GRADLE_VERSION = re.compile(r'^(\d+)\.(\+|\d+\.\d+)$')
+
+failures = []
+
+def arc_npm_references(template):
+    references = {}
+    package_json = template / 'package.json'
+    if not package_json.is_file():
+        return references
+    manifest = json.loads(package_json.read_text())
+    for section in ('dependencies', 'devDependencies'):
+        for name, version in manifest.get(section, {}).items():
+            if NPM_PACKAGE.match(name):
+                match = NPM_VERSION.match(version)
+                if not match:
+                    failures.append(f'{package_json}: npm {name} version "{version}" does not name an Arc major (use "^<major>.<minor>.<patch>")')
+                    continue
+                references[f'package.json: npm {name} {version}'] = int(match.group(1))
+    return references
+
+def dotnet_generator_references(template):
+    references = {}
+    for project in sorted(template.glob('*.csproj')):
+        for reference in ElementTree.parse(project).getroot().iter('PackageReference'):
+            name, version = reference.get('Include', ''), reference.get('Version', '')
+            if NUGET_PACKAGE.match(name):
+                match = NUGET_VERSION.match(version)
+                if not match:
+                    failures.append(f'{project}: NuGet {name} version "{version}" does not name an Arc major (use "<major>.*")')
+                    continue
+                references[f'{project.name}: NuGet {name} {version}'] = int(match.group(1))
+    return references
+
+def gradle_generator_references(template):
+    references = {}
+    for build_file in sorted(template.glob('build.gradle*')):
+        for version in GRADLE_PLUGIN.findall(build_file.read_text()):
+            match = GRADLE_VERSION.match(version)
+            if not match:
+                failures.append(f'{build_file}: io.cratis.arc plugin version "{version}" does not name a major (use "<major>.+")')
+                continue
+            plugin_major = int(match.group(1))
+            if plugin_major not in GRADLE_PLUGIN_ARC_NPM_MAJOR:
+                failures.append(f'{build_file}: io.cratis.arc plugin major {plugin_major} has no known @cratis/arc major; add it to GRADLE_PLUGIN_ARC_NPM_MAJOR in verify-arc-major.sh')
+                continue
+            references[f'{build_file.name}: io.cratis.arc plugin {version} (generates for @cratis/arc {GRADLE_PLUGIN_ARC_NPM_MAJOR[plugin_major]})'] = GRADLE_PLUGIN_ARC_NPM_MAJOR[plugin_major]
+    return references
+
+for template in map(pathlib.Path, sys.argv[1:]):
+    generator = {**dotnet_generator_references(template), **gradle_generator_references(template)}
+    npm = arc_npm_references(template)
+    if not generator or not npm:
+        failures.append(f'{template}: expected a proxy generator reference (NuGet Arc or the io.cratis.arc Gradle plugin) and @cratis/arc in package.json')
+    found = {**generator, **npm}
+    majors = sorted(set(found.values()))
+    if len(majors) > 1:
+        failures.append(f'{template}: Arc majors differ ({", ".join(map(str, majors))}):\n    ' + '\n    '.join(found))
+    elif majors:
+        print(f'{template}: Arc major {majors[0]} in {len(found)} references')
+
+for failure in failures:
+    print(f'::error::{failure}')
+sys.exit(1 if failures else 0)
+PY

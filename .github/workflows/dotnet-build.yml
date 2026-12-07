@@ -32,6 +32,7 @@ on:
       - "Templates/**"
       - "verify-asset-layout.sh"
       - "verify-registration-identity.sh"
+      - "verify-arc-major.sh"
       - "Verification/**"
       - ".github/workflows/dotnet-build.yml"
   pull_request:
@@ -45,6 +46,7 @@ on:
       - "Templates/**"
       - "verify-asset-layout.sh"
       - "verify-registration-identity.sh"
+      - "verify-arc-major.sh"
       - "Verification/**"
       - ".github/workflows/dotnet-build.yml"
 
@@ -59,6 +61,10 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Verify the templates' NuGet and npm Arc references share one major
+        timeout-minutes: 2
+        run: ./verify-arc-major.sh
 
       - name: Setup .Net
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
