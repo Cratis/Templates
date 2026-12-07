@@ -142,9 +142,9 @@ dotnet new cratis --language Java -n MyStore --Database PostgreSQL
 
 ## Versions
 
-The Arc Gradle plugin (`io.cratis.arc`) and `io.cratis:cratis`, the one dependency that bundles Arc, its Spring Boot wiring, and the Chronicle client, are requested as `latest.release`. Gradle resolves both requests when it builds; `latest.release` does not pin a reproducible pair in this file. Gradle caches a dynamic version for up to 24 hours by default; `./gradlew build --refresh-dependencies` picks up a newer release immediately.
+The Arc Gradle plugin (`io.cratis.arc`) and `io.cratis:cratis`, the one dependency that bundles Arc, its Spring Boot wiring, and the Chronicle client, are requested as `7.+`: the newest 7.x release, the Arc major whose generated TypeScript proxies match the `@cratis/arc` 22.x packages in `package.json`. Gradle resolves both requests when it builds; `7.+` does not pin a reproducible pair in this file. Gradle caches a dynamic version for up to 24 hours by default; `./gradlew build --refresh-dependencies` picks up a newer release immediately.
 
-For a reproducible or production build, replace `latest.release` with the exact version you tested, keeping the plugin and the `io.cratis:cratis` dependency on the same version, or enable Gradle dependency locking.
+For a reproducible or production build, replace `7.+` with the exact version you tested, keeping the plugin and the `io.cratis:cratis` dependency on the same version, or enable Gradle dependency locking.
 
 The rest of the build is pinned:
 
