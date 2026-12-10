@@ -69,6 +69,7 @@ mkdirSync(runner, { recursive: true });
 writeFileSync(join(runner, 'Directory.Build.props'), '<Project />\n');
 // Lift the NU1605 downgrades: Cratis.Testing pins these at 10.0.x while Arc.Chronicle.Testing needs 11.0.0.
 // Remove once Cratis.Testing is republished with matching versions (same list as verify-registration-identity.sh).
+// Float the patch so a newer 11.0.x pulled in by Cratis does not turn into a downgrade (no lock file here).
 const lifted = ['System.Security.Cryptography.Pkcs', 'System.Security.Cryptography.Xml',
     'Microsoft.Extensions.Configuration.FileExtensions', 'Microsoft.Extensions.DependencyModel',
     'Microsoft.Extensions.Hosting', 'Microsoft.Extensions.Logging', 'Microsoft.Extensions.Logging.Debug'];
@@ -85,7 +86,7 @@ writeFileSync(join(runner, 'Telemetry.csproj'), `<Project Sdk="Microsoft.NET.Sdk
     <ProjectReference Include="${application}" />
     <PackageReference Include="Cratis.Testing" Version="${cratisVersions[0]}" />
     <PackageReference Include="OpenTelemetry.Exporter.InMemory" Version="${openTelemetryVersion}" />
-${lifted.map(id => `    <PackageReference Include="${id}" Version="11.0.0" />`).join('\n')}
+${lifted.map(id => `    <PackageReference Include="${id}" Version="11.0.*" />`).join('\n')}
   </ItemGroup>
 </Project>
 `);

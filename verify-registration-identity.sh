@@ -65,10 +65,12 @@ ET.SubElement(items, 'ProjectReference', Include=str(project))
 ET.SubElement(items, 'PackageReference', Include='Cratis.Testing', Version=versions[0])
 # Lift the NU1605 downgrades: Cratis.Testing pins these at 10.0.x while Arc.Chronicle.Testing needs 11.0.0.
 # Remove once Cratis.Testing is republished with matching versions.
+# Float the patch so a newer 11.0.x pulled in by Cratis does not turn into a downgrade.
+# This throwaway check project has no lock file.
 for package in ('System.Security.Cryptography.Pkcs', 'System.Security.Cryptography.Xml',
                 'Microsoft.Extensions.Configuration.FileExtensions', 'Microsoft.Extensions.DependencyModel',
                 'Microsoft.Extensions.Hosting', 'Microsoft.Extensions.Logging', 'Microsoft.Extensions.Logging.Debug'):
-    ET.SubElement(items, 'PackageReference', Include=package, Version='11.0.0')
+    ET.SubElement(items, 'PackageReference', Include=package, Version='11.0.*')
 ET.indent(csproj)
 ET.ElementTree(csproj).write(runner / 'RegistrationIdentity.csproj', encoding='unicode')
 source = (repo / 'Verification/RegistrationIdentity/Program.cs.txt').read_text()
