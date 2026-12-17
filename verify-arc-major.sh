@@ -14,6 +14,8 @@ set -euo pipefail
 # pick up the next major on its own.
 # Usage: ./verify-arc-major.sh [template-directory]...
 # Defaults to every template that ships a frontend.
+# Usage: ./verify-arc-major.sh --generated <source.csproj> <generated.csproj> [generated.csproj]...
+# Compares the declared Arc references after scaffold post-actions have run.
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ $# -eq 0 ]]; then
@@ -53,17 +55,21 @@ def arc_npm_references(template):
                 references[f'package.json: npm {name} {version}'] = int(match.group(1))
     return references
 
+def arc_nuget_references(root):
+    for reference in root.iter('PackageReference'):
+        name = reference.get('Include', '')
+        if NUGET_PACKAGE.match(name):
+            yield name, reference.get('Version', '')
+
 def dotnet_generator_references(template):
     references = {}
     for project in sorted(template.glob('*.csproj')):
-        for reference in ElementTree.parse(project).getroot().iter('PackageReference'):
-            name, version = reference.get('Include', ''), reference.get('Version', '')
-            if NUGET_PACKAGE.match(name):
-                match = NUGET_VERSION.match(version)
-                if not match:
-                    failures.append(f'{project}: NuGet {name} version "{version}" does not name an Arc major (use "<major>.*")')
-                    continue
-                references[f'{project.name}: NuGet {name} {version}'] = int(match.group(1))
+        for name, version in arc_nuget_references(ElementTree.parse(project).getroot()):
+            match = NUGET_VERSION.match(version)
+            if not match:
+                failures.append(f'{project}: NuGet {name} version "{version}" does not name an Arc major (use "<major>.*")')
+                continue
+            references[f'{project.name}: NuGet {name} {version}'] = int(match.group(1))
     return references
 
 def gradle_generator_references(template):
@@ -80,6 +86,47 @@ def gradle_generator_references(template):
                 continue
             references[f'{build_file.name}: io.cratis.arc plugin {version} (generates for @cratis/arc {GRADLE_PLUGIN_ARC_NPM_MAJOR[plugin_major]})'] = GRADLE_PLUGIN_ARC_NPM_MAJOR[plugin_major]
     return references
+
+def generated_reference_error(expected, actual):
+    if not expected:
+        return 'expected Arc NuGet references in the source project'
+    # A same-major exact version is also a regression if the source floats within that major.
+    if sorted(expected) != sorted(actual):
+        return f'expected Arc NuGet references {expected}, found {actual}'
+    return None
+
+if sys.argv[1:] == ['--self-test']:
+    original = '<Project><ItemGroup><PackageReference Include="Cratis.Arc.MongoDB" Version="25.*" /></ItemGroup></Project>'
+    expected = list(arc_nuget_references(ElementTree.fromstring(original)))
+    if generated_reference_error(expected, expected) is not None:
+        sys.exit('Self-test rejected an unchanged Arc NuGet reference')
+    for version in ('25.1.0', '26.0.0', ''):
+        actual = list(arc_nuget_references(ElementTree.fromstring(original.replace('25.*', version))))
+        if generated_reference_error(expected, actual) is None:
+            sys.exit(f'Self-test accepted rewritten version {version!r}')
+    print('Checked 3 rewritten Arc NuGet versions and an unchanged reference')
+    sys.exit(0)
+
+if sys.argv[1] == '--generated':
+    if len(sys.argv) < 4:
+        print('Usage: ./verify-arc-major.sh --generated <source.csproj> <generated.csproj> [generated.csproj]...', file=sys.stderr)
+        sys.exit(2)
+    source, *projects = sys.argv[2:]
+    try:
+        expected = list(arc_nuget_references(ElementTree.parse(source).getroot()))
+        for project in projects:
+            actual = list(arc_nuget_references(ElementTree.parse(project).getroot()))
+            error = generated_reference_error(expected, actual)
+            if error:
+                failures.append(f'{project}: {error} (source: {source})')
+            else:
+                print(f'{project}: preserved {len(expected)} Arc NuGet references')
+    except (OSError, ElementTree.ParseError) as error:
+        print(f'::error::{error}')
+        sys.exit(2)
+    for failure in failures:
+        print(f'::error::{failure}')
+    sys.exit(1 if failures else 0)
 
 for template in map(pathlib.Path, sys.argv[1:]):
     generator = {**dotnet_generator_references(template), **gradle_generator_references(template)}

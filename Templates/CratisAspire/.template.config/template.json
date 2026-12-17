@@ -138,56 +138,6 @@
     "postActions": [
         {
             "actionId": "B17581D1-C5C9-4489-8F0A-004BE667B814",
-            "description": "Add Cratis NuGet package.",
-            "manualInstructions": [
-                {
-                    "text": "Add a reference to the Cratis NuGet package"
-                }
-            ],
-            "args": {
-                "referenceType": "package",
-                "reference": "Cratis",
-                "projectFileExtensions": ".csproj",
-                "targetFiles": "[\"**/CratisAspire.csproj\"]"
-            },
-            "continueOnError": true
-        },
-        {
-            "actionId": "B17581D1-C5C9-4489-8F0A-004BE667B814",
-            "description": "Add Cratis.Arc.MongoDB NuGet package.",
-            "manualInstructions": [
-                {
-                    "text": "Add a reference to the Cratis.Arc.MongoDB NuGet package"
-                }
-            ],
-            "args": {
-                "referenceType": "package",
-                "reference": "Cratis.Arc.MongoDB",
-                "projectFileExtensions": ".csproj",
-                "targetFiles": "[\"**/CratisAspire.csproj\"]"
-            },
-            "continueOnError": true,
-            "condition": "(Database == \"MongoDB\")"
-        },
-        {
-            "actionId": "B17581D1-C5C9-4489-8F0A-004BE667B814",
-            "description": "Add Cratis Arc Entity Framework Core NuGet package.",
-            "manualInstructions": [
-                {
-                    "text": "Add a reference to the Cratis.Arc.EntityFrameworkCore NuGet package"
-                }
-            ],
-            "args": {
-                "referenceType": "package",
-                "reference": "Cratis.Arc.EntityFrameworkCore",
-                "projectFileExtensions": ".csproj",
-                "targetFiles": "[\"**/CratisAspire.csproj\"]"
-            },
-            "continueOnError": true,
-            "condition": "(Database != \"MongoDB\")"
-        },
-        {
-            "actionId": "B17581D1-C5C9-4489-8F0A-004BE667B814",
             "description": "Add Cratis.Chronicle.Aspire NuGet package.",
             "manualInstructions": [
                 {
