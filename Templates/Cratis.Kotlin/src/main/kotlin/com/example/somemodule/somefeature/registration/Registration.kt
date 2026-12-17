@@ -51,6 +51,6 @@ class RegistrationReactor {
      * @param event The [Registered] event.
      */
     fun registered(event: Registered) {
-        logger.info("Registered: {}", event.name.value)
+        logger.info("Registered: {}", event.name.value())
     }
 }

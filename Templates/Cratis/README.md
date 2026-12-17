@@ -12,7 +12,7 @@ Read the [Cratis documentation](https://www.cratis.io), or join the [Cratis Disc
 
 - .NET 11 SDK (the project targets `net11.0`)
 - Docker with the Compose plugin (`docker compose`)
-- Node.js `^20.19.0` or `>=22.12.0`
+- Node.js `^20.19.0`, `^22.13.0` or `>=24` (ESLint 10 does not support Node 22.12 or 23)
 - The package manager you chose when scaffolding (yarn, pnpm, or npm)
 
 ## Getting started
