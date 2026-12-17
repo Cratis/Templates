@@ -70,7 +70,7 @@ jobs:
 
       - name: Verify the templates' NuGet and npm Arc references share one major
         timeout-minutes: 2
-        run: ./verify-arc-major.sh
+        run: ./verify-arc-major.sh --self-test && ./verify-arc-major.sh
 
       - name: Setup .Net
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
