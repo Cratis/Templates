@@ -17,3 +17,9 @@ applyTo: "**/*"
 - npm/frontend dependencies use caret ranges (`^x.y.z`) sized to the version
   verified working at the time of the change — update them when a template's
   frontend is revisited, not pinned to an exact patch version.
+- The Cratis CLI reads `catalog.json` from the root of the `Cratis.Templates`
+  package. Bump `minimumCliVersion` only in the PR that first makes a template
+  depend on a newer CLI template-engine feature (a post action, symbol type or
+  generator), and set it to the first CLI release with that feature. `packages`
+  must match the lockstep packages in `publish.yml`, excluding
+  `Cratis.Templates.Extensions`; CI enforces this.

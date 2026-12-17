@@ -1,0 +1,8 @@
+{
+    "minimumCliVersion": "3.89.0",
+    "packages": [
+        "Cratis.Templates",
+        "Cratis.Templates.Kotlin",
+        "Cratis.Templates.Java"
+    ]
+}

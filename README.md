@@ -6,6 +6,13 @@ This repository contains all creation templates used by Cratis. It holds `dotnet
 
 The templates ship as three NuGet packages. `Cratis.Templates` contains every template, including the Kotlin and Java versions of the `cratis` web application, which `--language Kotlin` or `--language Java` selects. `Cratis.Templates.Kotlin` and `Cratis.Templates.Java` publish the JVM templates on their own. The [Cratis CLI](https://github.com/cratis/cli) can scaffold all of them with `cratis new`.
 
+## Template-set catalog
+
+`cratis new` and `cratis update` read `catalog.json` from the root of the `Cratis.Templates` NuGet package.
+`packages` lists the packages released together for `cratis new`, and `minimumCliVersion` specifies the oldest supported CLI release.
+Bump `minimumCliVersion` only when a template first depends on a newer CLI template-engine feature, and set it to the first release with that feature.
+Run `node Verification/Catalog/verify-catalog.mjs` from the repository root to verify the catalog.
+
 ## Available templates
 
 | Template | Short name | What you get |

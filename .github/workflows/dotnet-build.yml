@@ -29,12 +29,14 @@ on:
       - "Cratis.Templates.Kotlin.csproj"
       - "Cratis.Templates.Java.csproj"
       - "Cratis.Templates.Extensions.csproj"
+      - "catalog.json"
       - "Templates/**"
       - "verify-asset-layout.sh"
       - "verify-registration-identity.sh"
       - "verify-arc-major.sh"
       - "Verification/**"
       - ".github/workflows/dotnet-build.yml"
+      - ".github/workflows/publish.yml"
   pull_request:
     branches:
       - "**"
@@ -43,12 +45,14 @@ on:
       - "Cratis.Templates.Kotlin.csproj"
       - "Cratis.Templates.Java.csproj"
       - "Cratis.Templates.Extensions.csproj"
+      - "catalog.json"
       - "Templates/**"
       - "verify-asset-layout.sh"
       - "verify-registration-identity.sh"
       - "verify-arc-major.sh"
       - "Verification/**"
       - ".github/workflows/dotnet-build.yml"
+      - ".github/workflows/publish.yml"
 
 permissions:
   contents: read
@@ -79,6 +83,10 @@ jobs:
         with:
           node-version: 'latest'
           package-manager-cache: false
+
+      - name: Verify the template-set catalog
+        timeout-minutes: 2
+        run: node --test Verification/Catalog/verify-catalog.test.mjs && node Verification/Catalog/verify-catalog.mjs
 
       - name: Enable Corepack
         run: |
@@ -112,6 +120,10 @@ jobs:
           dotnet pack Cratis.Templates.csproj --no-build --no-restore --configuration Release -o ./Artifacts/NuGet -p:PackageVersion=0.0.0-ci
           dotnet pack Cratis.Templates.Kotlin.csproj --no-build --no-restore --configuration Release -o ./Artifacts/NuGet -p:PackageVersion=0.0.0-ci
           dotnet pack Cratis.Templates.Java.csproj --no-build --no-restore --configuration Release -o ./Artifacts/NuGet -p:PackageVersion=0.0.0-ci
+
+      - name: Verify catalog.json ships at the package root
+        timeout-minutes: 2
+        run: node Verification/Catalog/verify-catalog.mjs --package Artifacts/NuGet/Cratis.Templates.0.0.0-ci.nupkg
 
       - name: Validate non-interactive scaffold and pinned Yarn
         timeout-minutes: 5
