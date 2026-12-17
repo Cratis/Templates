@@ -20,7 +20,7 @@
         <IncludeBuildOutput>false</IncludeBuildOutput>
 
         <!--
-            Template content includes files whose names start with a dot - .gitignore and .cratis/ai.json - that the scaffolded project needs. NuGet leaves those out
+            Template content includes files whose names start with a dot - .gitignore, .yarnrc.yml and .cratis/ai.json - that the scaffolded project needs. NuGet leaves those out
             unless default excludes are turned off; the Content Remove items below keep
             local tool output out instead.
         -->
@@ -62,6 +62,8 @@
         <Content Remove="Templates/Cratis.TypeScript/Features/generatedMetadata.ts" />
         <Content Remove="Templates/Cratis.TypeScript/**/node_modules/**" />
         <Content Remove="Templates/Cratis.TypeScript/**/.DS_Store" />
+        <Content Remove="Templates/Cratis.TypeScript/**/.yarn/**" />
+        <Content Remove="Templates/Cratis.TypeScript/**/.pnp.*" />
         <Content Remove="Templates/Cratis.TypeScript/**/chronicle-data/**" />
     </ItemGroup>
 
