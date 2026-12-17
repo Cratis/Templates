@@ -1,6 +1,6 @@
 ---
 title: Cratis Templates
-description: Choose Cratis project templates for C#, Kotlin or Java, from Chronicle console and HTTP services to full-stack Arc applications with React frontends.
+description: Choose Cratis project templates for C#, Kotlin, Java, or TypeScript, from Chronicle console and HTTP services to full-stack Arc applications with React frontends.
 ---
 
 import { CardGrid } from '@astrojs/starlight/components';
@@ -11,13 +11,13 @@ import TopicHero from '@components/TopicHero.astro';
 Choose the part of the application you want to build: a Chronicle console client, a minimal HTTP service, or a full-stack application. The templates supply sample code and local-development configuration; use the matching guide to run that sample before replacing it with your own feature.
 </TopicHero>
 
-Use the cards below to choose a host and language. Install the templates once per machine, then follow [Getting started](/templates/getting-started/) for the C# full-stack walkthrough. Kotlin and Java readers should use their own template guide rather than follow the C# run commands:
+Use the cards below to choose a host and language. Install the templates once per machine, then follow [Getting started](/templates/getting-started/) for the C# full-stack walkthrough. For another language, follow its template guide instead of the C# run commands:
 
 ```bash
 dotnet new install Cratis.Templates
 ```
 
-`Cratis.Templates` contains every template, including the Kotlin and Java versions of the full-stack application: `dotnet new cratis --language Kotlin` or `--language Java` selects them. The JVM templates are also published on their own as `Cratis.Templates.Kotlin` and `Cratis.Templates.Java`, and the [Cratis CLI](/cli/new/) can scaffold every template with `cratis new`.
+`Cratis.Templates` contains the application templates. Select `--language Kotlin`, `--language Java`, or `--language TypeScript` with `dotnet new cratis`. Those variants are also available as standalone packages: `Cratis.Templates.Kotlin`, `Cratis.Templates.Java`, and `Cratis.Templates.TypeScript`. The [Cratis CLI](/cli/new/) can also scaffold the C#, Kotlin, and Java applications.
 
 ## The templates
 
@@ -40,6 +40,9 @@ dotnet new install Cratis.Templates
   <SimpleCard title="Cratis Extensions" icon="seti:config" link="/templates/extensions/">
     Create an extension package that builds and verifies: an OCI extension with a C#, Kotlin, Go or TypeScript backend and React, mount or Screenplay components, or a frontend-only npm package. Install `Cratis.Templates.Extensions`, or run `cratis extension new`.
   </SimpleCard>
+  <SimpleCard title="Cratis TypeScript Application" icon="seti:typescript" link="/templates/cratis-typescript/">
+    Arc on Node.js with Chronicle and MongoDB, a React frontend, and TypeScript proxies generated from the backend source.
+  </SimpleCard>
   <SimpleCard title="Cratis Aspire" icon="seti:graph" link="/templates/cratis-aspire/">
     The full-stack web application, composed with .NET Aspire — the same vertical slices with an orchestrated development topology.
   </SimpleCard>
@@ -47,7 +50,7 @@ dotnet new install Cratis.Templates
 
 ## What the application templates have in common
 
-The full-stack templates (`cratis` in C#, Kotlin, or Java, and `cratis-aspire`) share application concepts, but use different hosts, builds and file layouts. Use the chosen template's guide for its actual setup:
+The full-stack templates (`cratis` in C#, Kotlin, Java, or TypeScript, and `cratis-aspire`) share application concepts, but use different hosts, builds and file layouts. Use the chosen template's guide for its actual setup:
 
 - **Vertical slices.** Each behavior is one slice: the command or query, the events it produces, and the React component that calls it through a generated TypeScript proxy. In the C# templates all of it shares one folder. In Kotlin and Java the backend slice lives under `src/main/`, its React components under `SomeModule/`, and the proxies under `build/generated/arc-proxies/`.
 - **Model-bound by default.** Start from the sample command and read-model declarations in the chosen template; its language guide explains how those declarations become routes.

@@ -2,9 +2,9 @@
 
 [![Nuget](https://img.shields.io/nuget/v/Cratis.Templates?logo=nuget)](http://nuget.org/packages/Cratis.Templates) [![Nuget](https://img.shields.io/nuget/v/Cratis.Templates.Kotlin?logo=nuget)](http://nuget.org/packages/Cratis.Templates.Kotlin) [![Nuget](https://img.shields.io/nuget/v/Cratis.Templates.Java?logo=nuget)](http://nuget.org/packages/Cratis.Templates.Java) [![Discord](https://img.shields.io/discord/1182595891576717413?label=Discord&logo=discord&color=7289da)](https://discord.gg/kt4AMpV8WV)
 
-This repository contains all creation templates used by Cratis. It holds `dotnet new` project templates you can use to scaffold new event-sourced and CQRS applications built with [Cratis Chronicle](https://github.com/Cratis/Chronicle) (event-sourcing database and processing runtime) and [Cratis Arc](https://github.com/Cratis/Arc) (CQRS application framework for ASP.NET Core). The JVM templates scaffold the same full-stack application on Spring Boot — in Kotlin or Java — using [Arc for Kotlin and Java](https://github.com/Cratis/Arc.Kotlin). Everything is MIT licensed and free to use.
+This repository contains all creation templates used by Cratis. It holds `dotnet new` project templates you can use to scaffold new event-sourced and CQRS applications built with [Cratis Chronicle](https://github.com/Cratis/Chronicle) (event-sourcing database and processing runtime) and [Cratis Arc](https://github.com/Cratis/Arc) (CQRS application framework for ASP.NET Core). The JVM templates scaffold the same full-stack application on Spring Boot — in Kotlin or Java — using [Arc for Kotlin and Java](https://github.com/Cratis/Arc.Kotlin). The TypeScript template uses [Arc.TypeScript](https://github.com/Cratis/Arc.TypeScript) on Node.js. Everything is MIT licensed and free to use.
 
-The templates ship as three NuGet packages. `Cratis.Templates` contains every template, including the Kotlin and Java versions of the `cratis` web application, which `--language Kotlin` or `--language Java` selects. `Cratis.Templates.Kotlin` and `Cratis.Templates.Java` publish the JVM templates on their own. The [Cratis CLI](https://github.com/cratis/cli) can scaffold all of them with `cratis new`.
+`Cratis.Templates` contains the application templates, including the Kotlin, Java, and TypeScript versions of `cratis`. The non-C# variants also ship as standalone packages: `Cratis.Templates.Kotlin`, `Cratis.Templates.Java`, and `Cratis.Templates.TypeScript`. Install the TypeScript package and select `--language TypeScript` with `dotnet new`; the [Cratis CLI](https://github.com/cratis/cli) also supports scaffolding the C#, Kotlin, and Java applications with `cratis new`.
 
 ## Template-set catalog
 
@@ -23,6 +23,7 @@ Run `node Verification/Catalog/verify-catalog.mjs` from the repository root to v
 | Cratis Aspire Application | `cratis-aspire` | The full-stack web application orchestrated with .NET Aspire |
 | Cratis Kotlin Application | `cratis --language Kotlin` | A full-stack web application with Arc and Chronicle on Spring Boot — Kotlin backend, TypeScript proxy generation through the Arc Gradle plugin, and a React + Vite frontend |
 | Cratis Java Application | `cratis --language Java` | The same full-stack application authored in Java — Spring Boot backend, TypeScript proxy generation through the Arc Gradle plugin, and a React + Vite frontend |
+| [Cratis TypeScript Application](https://www.cratis.io/templates/cratis-typescript/) | `cratis --language TypeScript` | Arc on Node.js with Chronicle and MongoDB, source-generated proxies, and a React + Vite frontend |
 | Cratis Extension | `cratis-extension` | A Cratis extension package (an OCI artifact): `contract.play`, an optional C#, Kotlin, Go or TypeScript backend and optional React, mount or Screenplay components. In the separate `Cratis.Templates.Extensions` package, which `cratis extension new` uses |
 | Cratis Extension Package | `cratis-extension-package` | A frontend-only extension package for npm with React or mount components. In `Cratis.Templates.Extensions` |
 
@@ -65,8 +66,17 @@ dotnet new list cratis
 dotnet new <shortname> -n MyApp -o MyApp
 ```
 
+For the TypeScript application, use Node.js `^22.19.0` or `>=24` (ESLint 10 does not support Node 23) and Docker with Compose:
+
+```bash
+dotnet new install Cratis.Templates.TypeScript
+dotnet new cratis --language TypeScript -n MyApp
+cd MyApp
+./run.sh
+```
+
 - Many templates accept parameters; run `dotnet new <shortname> --help` to see available options. The .NET templates target `net11.0`, so you need the .NET 11 SDK. The Kotlin and Java templates need a JDK 17 to build.
-- All application templates (`cratis` — C#, Kotlin, and Java — and `cratis-aspire`) and the Chronicle client templates accept a `--Database` choice — `MongoDB` (default), `PostgreSQL`, `MsSql`, or `SQLite` — selecting which database the Chronicle kernel persists its event stores and read models to, and which read-model package the generated .NET application uses.
+- All application templates (`cratis` — C#, Kotlin, and Java — and `cratis-aspire`) and the Chronicle client templates accept a `--Database` choice — `MongoDB` (default), `PostgreSQL`, `MsSql`, or `SQLite` — selecting which database the Chronicle kernel persists its event stores and read models to, and which read-model package the generated .NET application uses. The TypeScript application only supports `MongoDB`.
 
 > [!IMPORTANT]
 > The `cratis` and `cratis-aspire` templates keep selected NuGet references as `Version="*"` in the template source. Their post-creation package actions intentionally resolve those references and pin the generated project to the current latest package versions. The `cratis` template can also install frontend dependencies (yarn/pnpm/npm) as a post-creation step.
@@ -91,6 +101,7 @@ Every template ships a `.cratis/ai.json` describing its Cratis AI configuration 
 | `cratis`, `cratis-aspire` | `cratis/application/csharp` | `csharp`, `typescript` |
 | `cratis --language Kotlin` | `cratis/application/kotlin` | `kotlin`, `typescript` |
 | `cratis --language Java` | `cratis/application/java` | `java`, `typescript` |
+| `cratis --language TypeScript` | `cratis/application/typescript` | `typescript` |
 
 All templates select every harness (`claude`, `codex`, `copilot`, `cursor`, `opencode`, `pi`). After scaffolding with `dotnet new`, which prints a reminder about this, make sure the Cratis CLI is installed (see [https://www.cratis.io/cli/](https://www.cratis.io/cli/)) and run:
 
@@ -158,7 +169,7 @@ dotnet new install ./nupkgs/Cratis.Templates.1.0.0.nupkg --debug:custom-hive ./T
 dotnet new list cratis --debug:custom-hive ./Testing/hive
 ```
 
-`Cratis.Templates.Kotlin.csproj` and `Cratis.Templates.Java.csproj` pack the standalone JVM packages the same way. `Testing/` is ignored by Git and excluded from the template projects' compile globs, so it is a safe place for local scaffolds.
+`Cratis.Templates.Kotlin.csproj`, `Cratis.Templates.Java.csproj`, and `Cratis.Templates.TypeScript.csproj` pack the standalone language packages the same way. `Testing/` is ignored by Git and excluded from the template projects' compile globs, so it is a safe place for local scaffolds.
 
 To install straight from the template folders into your normal template store, as CI does, run:
 

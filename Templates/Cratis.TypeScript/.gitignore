@@ -1,0 +1,9 @@
+node_modules/
+/build/
+/dist/
+/Features/generatedMetadata.ts
+*.tsbuildinfo
+.env
+.env.local
+.DS_Store
+chronicle-data/

@@ -74,6 +74,9 @@
         <Content Remove="Templates/Extensions/**" />
         <Content Remove="Templates/Cratis.Kotlin/**/build/**" />
         <Content Remove="Templates/Cratis.Java/**/build/**" />
+        <Content Remove="Templates/Cratis.TypeScript/**/build/**" />
+        <Content Remove="Templates/Cratis.TypeScript/**/dist/**" />
+        <Content Remove="Templates/Cratis.TypeScript/Features/generatedMetadata.ts" />
     </ItemGroup>
 
     <ItemGroup>
