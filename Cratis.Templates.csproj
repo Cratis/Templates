@@ -81,6 +81,7 @@
 
     <ItemGroup>
         <None Update="README.md" Pack="true" PackagePath="/" />
+        <None Update="catalog.json" Pack="true" PackagePath="/" />
         <None Include="logo.png" Pack="true" PackagePath="/" />
     </ItemGroup>
 </Project>
