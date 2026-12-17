@@ -45,6 +45,26 @@ GRADLE_VERSION = re.compile(r'^(\d+)\.(\+|\d+\.\d+)$')
 
 failures = []
 
+def typescript_backend_errors(package_json, manifest):
+    # The Arc.TypeScript backend packages are versioned apart from the Arc frontend, so they share a major
+    # among themselves rather than with @cratis/arc.
+    errors = []
+    majors = {}
+    for section in ('dependencies', 'devDependencies'):
+        for name, version in manifest.get(section, {}).items():
+            if not TYPESCRIPT_BACKEND.match(name):
+                continue
+            match = NPM_VERSION.match(version)
+            if not match:
+                # arc_npm_references reports the generator's own version format.
+                if name != TYPESCRIPT_GENERATOR:
+                    errors.append(f'{package_json}: npm {name} version "{version}" does not name an Arc.TypeScript major (use "^<major>.<minor>.<patch>")')
+                continue
+            majors[f'npm {name} {version}'] = int(match.group(1))
+    if len(set(majors.values())) > 1:
+        errors.append(f'{package_json}: Arc.TypeScript backend majors differ ({", ".join(map(str, sorted(set(majors.values()))))}):\n    ' + '\n    '.join(majors))
+    return errors
+
 def arc_npm_references(template):
     references = {}
     generator = {}
@@ -52,6 +72,7 @@ def arc_npm_references(template):
     if not package_json.is_file():
         return references, generator
     manifest = json.loads(package_json.read_text())
+    failures.extend(typescript_backend_errors(package_json, manifest))
     for section in ('dependencies', 'devDependencies'):
         for name, version in manifest.get(section, {}).items():
             if name == TYPESCRIPT_GENERATOR:
@@ -126,7 +147,14 @@ if sys.argv[1:] == ['--self-test']:
         actual = list(arc_nuget_references(ElementTree.fromstring(original.replace('25.*', version))))
         if generated_reference_error(expected, actual) is None:
             sys.exit(f'Self-test accepted rewritten version {version!r}')
-    print('Checked 3 rewritten Arc NuGet versions and an unchanged reference')
+    backend = {'dependencies': {'@cratis/arc.core': '^1.10.0'}, 'devDependencies': {'@cratis/arc.proxygenerator': '^1.10.0'}}
+    if typescript_backend_errors('package.json', backend):
+        sys.exit('Self-test rejected matching Arc.TypeScript backend versions')
+    for core in ('*', '1.10.0-beta.1', '^2.0.0'):
+        rewritten = {**backend, 'dependencies': {'@cratis/arc.core': core}}
+        if not typescript_backend_errors('package.json', rewritten):
+            sys.exit(f'Self-test accepted Arc.TypeScript backend version {core!r}')
+    print('Checked 3 rewritten Arc NuGet versions, 3 rewritten Arc.TypeScript backend versions and unchanged references')
     sys.exit(0)
 
 if sys.argv[1] == '--generated':
