@@ -3,6 +3,7 @@
     "packages": [
         "Cratis.Templates",
         "Cratis.Templates.Kotlin",
-        "Cratis.Templates.Java"
+        "Cratis.Templates.Java",
+        "Cratis.Templates.TypeScript"
     ]
 }

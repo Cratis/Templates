@@ -21,5 +21,6 @@ applyTo: "**/*"
   package. Bump `minimumCliVersion` only in the PR that first makes a template
   depend on a newer CLI template-engine feature (a post action, symbol type or
   generator), and set it to the first CLI release with that feature. `packages`
-  must match the lockstep packages in `publish.yml`, excluding
-  `Cratis.Templates.Extensions`; CI enforces this.
+  must match the lockstep packages in `publish.yml` and include every packable
+  `Cratis.Templates.*.csproj` package except `Cratis.Templates.Extensions`; CI
+  enforces this.
