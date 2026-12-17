@@ -10,6 +10,8 @@ set -euo pipefail
 # - JVM templates: the proxies come from the io.cratis.arc Gradle plugin, versioned on its own. Its version must name
 #   a major ("<major>.+" or an exact version), and GRADLE_PLUGIN_ARC_NPM_MAJOR below records the @cratis/arc major
 #   the Arc.Kotlin contract tests run that plugin major against (ContractTests/TypeScript/package.json).
+# - TypeScript templates: Arc.TypeScript backend packages have their own version. The npm proxy generator
+#   major maps to the frontend npm major covered by Arc.TypeScript's client contract tests.
 # npm must name a major as "^<major>.<minor>.<patch>" or an exact version. A floating "*" or "latest.release" would
 # pick up the next major on its own.
 # Usage: ./verify-arc-major.sh [template-directory]...
@@ -20,7 +22,8 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ $# -eq 0 ]]; then
     set -- "$repo_root/Templates/Cratis" "$repo_root/Templates/CratisAspire/CratisAspire" \
-        "$repo_root/Templates/Cratis.Java" "$repo_root/Templates/Cratis.Kotlin"
+        "$repo_root/Templates/Cratis.Java" "$repo_root/Templates/Cratis.Kotlin" \
+        "$repo_root/Templates/Cratis.TypeScript"
 fi
 
 python3 - "$@" <<'PY'
@@ -29,9 +32,12 @@ import xml.etree.ElementTree as ElementTree
 
 # io.cratis.arc Gradle plugin major -> @cratis/arc npm major its generated proxies are contract-tested against.
 GRADLE_PLUGIN_ARC_NPM_MAJOR = {7: 22}
+TYPESCRIPT_GENERATOR_ARC_NPM_MAJOR = {1: 22}
 
 NUGET_PACKAGE = re.compile(r'^Cratis(\.Arc(\..+)?)?$')
 NPM_PACKAGE = re.compile(r'^@cratis/(arc(\..+)?|eslint-plugin-arc)$')
+TYPESCRIPT_BACKEND = re.compile(r'^@cratis/arc\.(core|chronicle|mongodb|testing|express|proxygenerator)$')
+TYPESCRIPT_GENERATOR = '@cratis/arc.proxygenerator'
 NUGET_VERSION = re.compile(r'^\[?(\d+)\.(\*|\d+\.(\*|\d+))\]?$')
 NPM_VERSION = re.compile(r'^[\^~]?(\d+)\.\d+\.\d+$')
 GRADLE_PLUGIN = re.compile(r'id\("io\.cratis\.arc"\)\s+version\s+"([^"]*)"')
@@ -41,19 +47,31 @@ failures = []
 
 def arc_npm_references(template):
     references = {}
+    generator = {}
     package_json = template / 'package.json'
     if not package_json.is_file():
-        return references
+        return references, generator
     manifest = json.loads(package_json.read_text())
     for section in ('dependencies', 'devDependencies'):
         for name, version in manifest.get(section, {}).items():
-            if NPM_PACKAGE.match(name):
+            if name == TYPESCRIPT_GENERATOR:
+                match = NPM_VERSION.match(version)
+                if not match:
+                    failures.append(f'{package_json}: npm {name} version "{version}" does not name a generator major (use "^<major>.<minor>.<patch>")')
+                    continue
+                major = int(match.group(1))
+                if major not in TYPESCRIPT_GENERATOR_ARC_NPM_MAJOR:
+                    failures.append(f'{package_json}: npm {name} major {major} has no known @cratis/arc major; add it to TYPESCRIPT_GENERATOR_ARC_NPM_MAJOR in verify-arc-major.sh')
+                    continue
+                frontend_major = TYPESCRIPT_GENERATOR_ARC_NPM_MAJOR[major]
+                generator[f'package.json: npm {name} {version} (generates for @cratis/arc {frontend_major})'] = frontend_major
+            elif NPM_PACKAGE.match(name) and not TYPESCRIPT_BACKEND.match(name):
                 match = NPM_VERSION.match(version)
                 if not match:
                     failures.append(f'{package_json}: npm {name} version "{version}" does not name an Arc major (use "^<major>.<minor>.<patch>")')
                     continue
                 references[f'package.json: npm {name} {version}'] = int(match.group(1))
-    return references
+    return references, generator
 
 def arc_nuget_references(root):
     for reference in root.iter('PackageReference'):
@@ -129,10 +147,10 @@ if sys.argv[1] == '--generated':
     sys.exit(1 if failures else 0)
 
 for template in map(pathlib.Path, sys.argv[1:]):
-    generator = {**dotnet_generator_references(template), **gradle_generator_references(template)}
-    npm = arc_npm_references(template)
+    npm, typescript = arc_npm_references(template)
+    generator = {**dotnet_generator_references(template), **gradle_generator_references(template), **typescript}
     if not generator or not npm:
-        failures.append(f'{template}: expected a proxy generator reference (NuGet Arc or the io.cratis.arc Gradle plugin) and @cratis/arc in package.json')
+        failures.append(f'{template}: expected a proxy generator reference (NuGet Arc, the io.cratis.arc Gradle plugin, or @cratis/arc.proxygenerator) and @cratis/arc in package.json')
     found = {**generator, **npm}
     majors = sorted(set(found.values()))
     if len(majors) > 1:

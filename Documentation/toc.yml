@@ -8,6 +8,8 @@
   href: cratis-kotlin/toc.yml
 - name: Cratis Java Application
   href: cratis-java/toc.yml
+- name: Cratis TypeScript Application
+  href: cratis-typescript/toc.yml
 - name: Chronicle Console
   href: chronicle-console/toc.yml
 - name: Chronicle Web

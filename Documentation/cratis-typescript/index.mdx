@@ -1,0 +1,35 @@
+---
+title: The Cratis TypeScript Application template
+description: Start a full-stack TypeScript application with Arc on Node.js, Chronicle and MongoDB, and a React frontend with typed proxies.
+---
+
+Use the TypeScript `cratis` template to register an author and watch the React listing update. Arc exposes the command and observable query. Chronicle stores the registration event and projects it into a MongoDB read model.
+
+## Before you begin
+
+- **.NET 11 SDK** to install and run the template. The generated application does not require .NET.
+- **Node.js `^22.19.0` or `>=24`** (ESLint 10 does not support Node 23) and npm to build and run the app.
+- **Docker with the Compose plugin** to run the local Chronicle kernel and its bundled MongoDB.
+
+## Scaffold and run
+
+```bash
+dotnet new install Cratis.Templates.TypeScript
+dotnet new cratis --language TypeScript -n MyLibrary
+cd MyLibrary
+npm install
+docker compose up -d
+npm run dev
+```
+
+Open <http://127.0.0.1:9000/demo> and register an author. Vite forwards `/api` and `/.cratis` to the Arc backend on port `8080`. For a local run without Vite, use `npm run build` and `npm start`, then open <http://127.0.0.1:8080/demo>. Use `docker compose down` to stop the infrastructure.
+
+## Follow the command and its read model
+
+1. `Authors/Registration/RegisterDialog.tsx` calls the generated `RegisterAuthor` proxy.
+2. `Features/Authors/Registration/Registration.ts` handles the command by producing an `AuthorRegistered` event.
+3. `Features/Authors/Listing/Listing.ts` projects the event into the `Author` read model. Its observable query feeds `Authors/Listing/ListingPage.tsx` through the generated `AllAuthors` proxy.
+
+Run `npm run generate-proxies` to regenerate the `Api/` imports under `build/generated/arc-proxies` and the backend discovery metadata. Generation reads the TypeScript source and does not need a running backend. Both `npm run dev` and `npm run build` generate the proxies automatically.
+
+MongoDB is the only `--Database` option. The scaffold is intended for local development; authentication and authorization must be configured before exposing the API to other users.
