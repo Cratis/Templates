@@ -20,6 +20,6 @@ public class RegistrationReactor {
      * @param event The registered event.
      */
     public void registered(Registered event) {
-        LOG.info("Registered: {}", event.name().getValue());
+        LOG.info("Registered: {}", event.name().value());
     }
 }

@@ -3,23 +3,19 @@
 
 package com.example.somemodule.somefeature
 
-import io.cratis.chronicle.concepts.ConceptAs as ChronicleConceptAs
 import io.cratis.fundamentals.concepts.ConceptAs
 import java.util.UUID
 
 /**
  * Represents the unique identifier of something in the domain.
  *
- * A concept implements the Fundamentals contract (the method shape Arc reads)
- * and Chronicle's contract (the property shape the Chronicle client serializer
- * reads) so the value flows through commands, events, and read models alike.
+ * A concept wraps a single value. [value] implements the Fundamentals contract
+ * that Arc and Chronicle both read, so the value flows through commands, events,
+ * and read models alike.
  */
-data class SomeId(private val id: String) : ConceptAs<String>, ChronicleConceptAs<String> {
-    /** @return The wrapped unique identifier, as read by Arc. */
+data class SomeId(private val id: String) : ConceptAs<String> {
+    /** @return The wrapped unique identifier. */
     override fun value(): String = id
-
-    /** The wrapped unique identifier, as read by the Chronicle client. */
-    override val value: String get() = id
 
     /**
      * Creates a new unique [SomeId].

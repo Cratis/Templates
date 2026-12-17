@@ -12,7 +12,7 @@ Read the [Cratis documentation](https://www.cratis.io), or join the [Cratis Disc
 
 - .NET 11 SDK (the projects target `net11.0`)
 - Docker (the Aspire app host runs Chronicle and any database as containers)
-- Node.js `^20.19.0` or `>=22.12.0` and a package manager (yarn, pnpm, or npm)
+- Node.js `^20.19.0`, `^22.13.0` or `>=24` (ESLint 10 does not support Node 22.12 or 23) and a package manager (yarn, pnpm, or npm)
 
 ## Getting started
 
