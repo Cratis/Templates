@@ -688,6 +688,11 @@ jobs:
           node-version: '22'
           package-manager-cache: false
 
+      - name: Enable Corepack
+        run: |
+          npm install -g corepack
+          corepack enable
+
       - name: Pack and install the TypeScript template
         timeout-minutes: 5
         shell: bash
@@ -721,29 +726,34 @@ jobs:
       - name: Type-check, lint and build scaffolded TypeScript applications
         timeout-minutes: 15
         shell: bash
+        env:
+          # A scaffolded app has no yarn.lock until its first install; CI would otherwise refuse to create one.
+          YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
         run: |
           set -euo pipefail
           for app in "$validation_root/ValidateCratisTypeScript" "$validation_root/Mesta.Reporting.App"; do
             (
               cd "$app"
-              npm install --no-audit --no-fund
-              npm run generate-proxies
-              npm run type-check
-              npm run lint
+              # The template pins Yarn and its one-day package age gate; prove both are scaffolded and used.
+              node -e 'const fs = require("node:fs"); const pkg = JSON.parse(fs.readFileSync("package.json", "utf8")); if (pkg.packageManager !== "yarn@4.18.0" || !fs.existsSync(".yarnrc.yml")) throw new Error("Yarn pin or .yarnrc.yml missing");'
+              yarn install
+              yarn generate-proxies
+              yarn type-check
+              yarn lint
 
               violation=$'debugger;\nvar unused = 1;\n'
               mkdir -p .cratis/ai/harnesses/pi/extensions
               printf '%s' "$violation" > .cratis/ai/harnesses/pi/extensions/fixture.ts
-              npm run lint
+              yarn lint
               rm -f .cratis/ai/harnesses/pi/extensions/fixture.ts
 
               printf '%s' "$violation" > fixture-violation.ts
-              if npm run lint; then
+              if yarn lint; then
                 echo "::error::lint did not flag a violation in application source"
                 exit 1
               fi
               rm -f fixture-violation.ts
 
-              npm run build
+              yarn build
             )
           done

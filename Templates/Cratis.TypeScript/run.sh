@@ -6,9 +6,11 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 command -v docker >/dev/null || { echo "Docker with Compose is required."; exit 2; }
-command -v npm >/dev/null || { echo "Node.js ^22.19.0 or >=24 (not 23) and npm are required."; exit 2; }
+command -v corepack >/dev/null || { echo "Node.js ^22.19.0 or >=24 (not 23) and Corepack are required (npm install -g corepack)."; exit 2; }
 
+# Corepack runs the Yarn release package.json declares; .yarnrc.yml keeps Yarn's one-day package age gate for everything but @cratis/*.
+export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 trap 'docker compose down' EXIT
-npm install
+corepack yarn install
 docker compose up -d
-npm run dev
+corepack yarn dev
