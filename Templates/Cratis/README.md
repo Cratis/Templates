@@ -106,6 +106,9 @@ Run `cratis ai update` again whenever you want the latest guidance; it only touc
 
 ```shell
 CratisApp.csproj          - .NET project file, including proxy generation settings
+Directory.Build.props     - Shared build settings: target framework, nullable, analyzers, warnings as errors
+Directory.Packages.props  - Central package versions, as major ranges such as 25.*
+.editorconfig             - Code style rules
 Program.cs                - Application entry point
 GlobalUsings.cs           - Global using directives
 CratisAppDbContext.cs     - Entity Framework Core context for the SQL database choices
@@ -125,6 +128,7 @@ App.tsx, Home.tsx         - Root React component and home page
     <Feature>.tsx         - React composition page
     index.ts              - TypeScript barrel export
     <Slice>/              - A vertical slice: C# and TypeScript side by side
+      when_<action>/      - Specifications for the slice, compiled in Debug only
       ...
 ```
 
@@ -133,6 +137,16 @@ App.tsx, Home.tsx         - Root React component and home page
 Backend and frontend code for a behavior live side by side in the same folder. `SomeModule/SomeFeature/Registration/` holds the `Register` command, the `Registered` event, and a reactor in `Registration.cs`, the generated `Registration.ts` proxy, and the `RegisterDialog.tsx` component. You work on a feature in one place instead of across `Controllers/`, `Services/`, and `Components/`.
 
 Run `dotnet build` after backend changes to regenerate the TypeScript proxies the frontend uses.
+
+## Running the specs
+
+Specifications live beside the slice they specify, in `when_*` folders (see `SomeModule/SomeFeature/Registration/when_registering/`). They compile into the application in Debug only, so a Release build, and the app you publish, carry neither the specs nor the test packages.
+
+```bash
+dotnet test
+```
+
+Package versions live in `Directory.Packages.props`. They name a major (`25.*`), so a new restore picks up the latest release of that major; `CentralPackageFloatingVersionsEnabled` allows that. Do not add `Version` attributes to `PackageReference` items in the project file.
 
 ## TypeScript proxy generation
 

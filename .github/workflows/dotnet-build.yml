@@ -257,12 +257,21 @@ jobs:
         timeout-minutes: 2
         shell: bash
         run: |
-          ./verify-arc-major.sh --generated Templates/Cratis/CratisApp.csproj \
-            "$validation_root/ValidateCratis/ValidateCratis.csproj" \
-            "$validation_root/ValidateCratisPostgreSql/ValidateCratisPostgreSql.csproj"
+          ./verify-arc-major.sh --generated Templates/Cratis/Directory.Packages.props \
+            "$validation_root/ValidateCratis/Directory.Packages.props" \
+            "$validation_root/ValidateCratisPostgreSql/Directory.Packages.props"
           ./verify-arc-major.sh --generated Templates/CratisAspire/CratisAspire/CratisAspire.csproj \
             "$validation_root/ValidateCratisAspire/ValidateCratisAspire/ValidateCratisAspire.csproj" \
             "$validation_root/ValidateCratisAspirePostgreSql/ValidateCratisAspirePostgreSql/ValidateCratisAspirePostgreSql.csproj"
+
+      - name: Run the specifications of the scaffolded Cratis applications
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          # The Release build above removes the specifications, so run them in Debug.
+          for app in ValidateCratis DottedCratis; do
+            dotnet test "$(find "$validation_root/$app" -maxdepth 1 -name '*.csproj' | head -n 1)" --configuration Debug -p:CratisProxiesOutputPath=
+          done
 
       - name: Validate scaffolded files that a build does not exercise
         timeout-minutes: 5
@@ -293,6 +302,16 @@ jobs:
           done
           for app in ValidateCratis ValidateCratisPostgreSql ValidateCratisAspire/ValidateCratisAspire ValidateCratisAspirePostgreSql/ValidateCratisAspirePostgreSql; do
             expect_file "$validation_root/$app/.yarnrc.yml"
+          done
+          for app in ValidateCratis ValidateCratisPostgreSql; do
+            expect_file "$validation_root/$app/Directory.Build.props"
+            expect_file "$validation_root/$app/Directory.Packages.props"
+            expect_file "$validation_root/$app/.editorconfig"
+            checked=$((checked + 1))
+            if grep -q 'Version=' "$validation_root/$app/$app.csproj"; then
+              echo "::error::$app.csproj declares a package Version; versions belong in Directory.Packages.props"
+              failed=1
+            fi
           done
           expect_text "$validation_root/ValidateCratis/ValidateCratis.csproj" '<CratisReadProtection>On</CratisReadProtection>'
           expect_text "$validation_root/ValidateCratisAspire/ValidateCratisAspire/ValidateCratisAspire.csproj" '<CratisReadProtection>On</CratisReadProtection>'
