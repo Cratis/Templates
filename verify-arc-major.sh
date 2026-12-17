@@ -6,7 +6,7 @@ set -euo pipefail
 # The templates generate TypeScript proxies at build time and those proxies import from the @cratis/arc npm packages,
 # so a scaffolded frontend only compiles when the generator and the npm packages belong together:
 # - .NET templates: the proxy generator ships in the NuGet Arc packages, which share their major with @cratis/arc.
-#   NuGet must name it as "<major>.*" or an exact version.
+#   NuGet must name it as "<major>.*" or an exact version, in the project or in Directory.Packages.props.
 # - JVM templates: the proxies come from the io.cratis.arc Gradle plugin, versioned on its own. Its version must name
 #   a major ("<major>.+" or an exact version), and GRADLE_PLUGIN_ARC_NPM_MAJOR below records the @cratis/arc major
 #   the Arc.Kotlin contract tests run that plugin major against (ContractTests/TypeScript/package.json).
@@ -16,7 +16,7 @@ set -euo pipefail
 # pick up the next major on its own.
 # Usage: ./verify-arc-major.sh [template-directory]...
 # Defaults to every template that ships a frontend.
-# Usage: ./verify-arc-major.sh --generated <source.csproj> <generated.csproj> [generated.csproj]...
+# Usage: ./verify-arc-major.sh --generated <source.csproj|props> <generated.csproj|props> [generated...]...
 # Compares the declared Arc references after scaffold post-actions have run.
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -74,14 +74,18 @@ def arc_npm_references(template):
     return references, generator
 
 def arc_nuget_references(root):
-    for reference in root.iter('PackageReference'):
+    # A project that manages versions centrally declares them as PackageVersion in Directory.Packages.props
+    # and its PackageReference carries none; a PackageReference with a Version names it itself.
+    for reference in root.iter():
+        if reference.tag not in ('PackageReference', 'PackageVersion'):
+            continue
         name = reference.get('Include', '')
-        if NUGET_PACKAGE.match(name):
+        if NUGET_PACKAGE.match(name) and (reference.tag == 'PackageVersion' or 'Version' in reference.attrib):
             yield name, reference.get('Version', '')
 
 def dotnet_generator_references(template):
     references = {}
-    for project in sorted(template.glob('*.csproj')):
+    for project in sorted([*template.glob('*.csproj'), *template.glob('Directory.Packages.props')]):
         for name, version in arc_nuget_references(ElementTree.parse(project).getroot()):
             match = NUGET_VERSION.match(version)
             if not match:
@@ -127,7 +131,7 @@ if sys.argv[1:] == ['--self-test']:
 
 if sys.argv[1] == '--generated':
     if len(sys.argv) < 4:
-        print('Usage: ./verify-arc-major.sh --generated <source.csproj> <generated.csproj> [generated.csproj]...', file=sys.stderr)
+        print('Usage: ./verify-arc-major.sh --generated <source.csproj|props> <generated.csproj|props> [generated...]...', file=sys.stderr)
         sys.exit(2)
     source, *projects = sys.argv[2:]
     try:

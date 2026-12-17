@@ -1,10 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
     <PropertyGroup>
-        <TargetFramework>TARGET_FRAMEWORK</TargetFramework>
         <RootNamespace>CratisApp</RootNamespace>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
-        <LangVersion>latest</LangVersion>
 
         <!-- Read models taken by commands and validators guard the command's append. See https://www.cratis.io/arc/backend/csharp/chronicle/consistency/ -->
         <CratisReadProtection>On</CratisReadProtection>
@@ -14,6 +10,17 @@
         <CratisProxiesSkipOutputDeletion>true</CratisProxiesSkipOutputDeletion>
         <CratisProxiesSkipCommandNameInRoute>true</CratisProxiesSkipCommandNameInRoute>
         <CratisProxiesUseSourceFileAsOutputFile>true</CratisProxiesUseSourceFileAsOutputFile>
+
+        <!-- Program.cs is the entry point; the test SDK must not generate another one. This holds in every
+             configuration: a restore for Debug writes the test SDK's targets into the restore assets, which a
+             later Release build without a restore still imports. -->
+        <GenerateProgramFile>false</GenerateProgramFile>
+    </PropertyGroup>
+
+    <!-- Specifications live beside the slices they specify and compile into the application in Debug only. -->
+    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+        <IsTestProject>true</IsTestProject>
+        <CratisSpecificationsReadableNames>false</CratisSpecificationsReadableNames>
     </PropertyGroup>
 
     <PropertyGroup>
@@ -25,15 +32,33 @@
         <None Remove="package.json" />
     </ItemGroup>
 
+    <ItemGroup Condition="'$(Configuration)' != 'Debug'">
+        <Compile Remove="**/when_*.cs;**/when_*/**;**/for_*/**;**/given/**" />
+    </ItemGroup>
+
     <ItemGroup>
-        <PackageReference Include="Cratis" Version="25.*" />
+        <PackageReference Include="Cratis" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(CratisDatabase)' == 'MongoDB'">
-        <PackageReference Include="Cratis.Arc.MongoDB" Version="25.*" />
+        <PackageReference Include="Cratis.Arc.MongoDB" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(CratisDatabase)' != 'MongoDB'">
-        <PackageReference Include="Cratis.Arc.EntityFrameworkCore" Version="25.*" />
+        <PackageReference Include="Cratis.Arc.EntityFrameworkCore" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+        <PackageReference Include="Cratis.Arc.Chronicle.Testing" />
+        <PackageReference Include="Cratis.Chronicle.Testing" />
+        <PackageReference Include="Cratis.Specifications" />
+        <PackageReference Include="Cratis.Specifications.XUnit" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="NSubstitute" />
+        <PackageReference Include="xunit" />
+        <PackageReference Include="xunit.runner.visualstudio">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
     </ItemGroup>
 </Project>

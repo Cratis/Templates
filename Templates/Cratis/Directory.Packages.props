@@ -1,0 +1,23 @@
+<Project>
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+        <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+
+        <!-- Versions name a major ("25.*") so a new scaffold resolves the current release of that major. Floating versions need this. -->
+        <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageVersion Include="Cratis" Version="25.*" />
+        <PackageVersion Include="Cratis.Arc.MongoDB" Version="25.*" />
+        <PackageVersion Include="Cratis.Arc.EntityFrameworkCore" Version="25.*" />
+        <PackageVersion Include="Cratis.Arc.Chronicle.Testing" Version="25.*" />
+        <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.*" />
+        <PackageVersion Include="Cratis.Specifications" Version="5.*" />
+        <PackageVersion Include="Cratis.Specifications.XUnit" Version="5.*" />
+        <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.*" />
+        <PackageVersion Include="NSubstitute" Version="6.*" />
+        <PackageVersion Include="xunit" Version="2.*" />
+        <PackageVersion Include="xunit.runner.visualstudio" Version="4.*" />
+    </ItemGroup>
+</Project>
