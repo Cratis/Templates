@@ -175,7 +175,8 @@ jobs:
           dotnet new cratis -n ValidatePublishedJava -o "$java_root" --language Java --packageManager none --allow-scripts Yes
 
           typescript_root="$RUNNER_TEMP/published-typescript-template"
-          dotnet new cratis -n ValidatePublishedTypeScript -o "$typescript_root" --language TypeScript --allow-scripts Yes
+          # No --allow-scripts: the TypeScript template declares no run-script post action, so dotnet new rejects the option.
+          dotnet new cratis -n ValidatePublishedTypeScript -o "$typescript_root" --language TypeScript
 
           # The extension templates are what cratis extension new instantiates: prove the published bits scaffold both.
           dotnet new cratis-extension -n ValidatePublishedExtension -o "$RUNNER_TEMP/published-extension" --Backend go --Frontend react --DisplayName "Validate" --Description "Validate" --Publisher example
