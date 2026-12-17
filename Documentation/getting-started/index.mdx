@@ -11,7 +11,7 @@ The C# path below needs:
 
 - The **.NET 11 SDK**. Every .NET template targets `net11.0`, and `net11.0` is its only `--Framework` choice.
 - **Docker** with the Compose plugin (`docker compose`). The generated `docker-compose.yml` runs the Chronicle development image and an Aspire dashboard.
-- **Node.js `^20.19.0` or `>=22.12.0`** (what Vite 8 accepts) and a package manager: yarn (the default), pnpm, or npm.
+- **Node.js `^20.19.0`, `^22.13.0` or `>=24`** (ESLint 10 does not support Node 22.12 or 23) and a package manager: yarn (the default), pnpm, or npm.
 
 The Kotlin and Java variants build with JDK 17, but choosing dotnet-new scaffolding still requires the .NET SDK. Follow [the Kotlin template](/templates/cratis-kotlin/) or [the Java template](/templates/cratis-java/) for their own prerequisites and run sequence; the C# commands below are not a JVM procedure.
 

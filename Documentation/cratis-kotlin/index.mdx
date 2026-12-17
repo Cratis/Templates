@@ -9,7 +9,7 @@ Start with a Kotlin application that registers a named item and shows it in a Re
 
 - **JDK 17.** The build uses a Gradle Java toolchain pinned to 17 and does not download one, so a JDK 17 must be installed where Gradle can find it, for example through `JAVA_HOME`. A newer JDK on its own fails with `Cannot find a Java installation on your machine … matching: {languageVersion=17 …}`.
 - **Docker** with the Compose plugin, for the local Chronicle kernel.
-- **Node.js `^20.19.0` or `>=22.12.0`** and yarn, pnpm, or npm for the frontend.
+- **Node.js `^20.19.0`, `^22.13.0` or `>=24`** (ESLint 10 does not support Node 22.12 or 23) and yarn, pnpm, or npm for the frontend.
 
 The .NET SDK is needed only if you scaffold with `dotnet new`; the generated project builds with the bundled Gradle wrapper.
 
