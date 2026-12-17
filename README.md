@@ -59,7 +59,7 @@ dotnet new list cratis
 dotnet new <shortname> -n MyApp -o MyApp
 ```
 
-For the TypeScript application, use Node.js 22.19.0 or later and Docker with Compose:
+For the TypeScript application, use Node.js `^22.19.0` or `>=24` (ESLint 10 does not support Node 23) and Docker with Compose:
 
 ```bash
 dotnet new install Cratis.Templates.TypeScript

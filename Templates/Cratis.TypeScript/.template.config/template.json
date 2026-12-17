@@ -145,7 +145,7 @@
             "continueOnError": true,
             "manualInstructions": [
                 {
-                    "text": "Requirements: Node.js 22.19.0 or newer and Docker.\nRun ./run.sh to start the application, or see README.md for manual setup."
+                    "text": "Requirements: Node.js ^22.19.0 or >=24 (not 23) and Docker.\nRun ./run.sh to start the application, or see README.md for manual setup."
                 }
             ],
             "args": {

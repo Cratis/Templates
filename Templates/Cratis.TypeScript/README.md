@@ -4,7 +4,7 @@ This full-stack TypeScript application uses Arc on Node.js, Chronicle with Mongo
 
 ## Run locally
 
-Install Node.js 22.19.0 or later and Docker with the Compose plugin. Run `./run.sh` to install dependencies, start the infrastructure, and launch the app. To run the steps manually:
+Install Node.js `^22.19.0` or `>=24` (ESLint 10 does not support Node 23) and Docker with the Compose plugin. Run `./run.sh` to install dependencies, start the infrastructure, and launch the app. To run the steps manually:
 
 ```bash
 npm install
