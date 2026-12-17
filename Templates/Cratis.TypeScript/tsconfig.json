@@ -1,0 +1,14 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "NodeNext",
+        "lib": ["ES2022", "ESNext.Decorators"],
+        "types": ["node"],
+        "strict": true,
+        "skipLibCheck": true,
+        "verbatimModuleSyntax": true,
+        "rootDir": ".",
+        "outDir": "dist/backend"
+    },
+    "include": ["main.ts", "Features/**/*.ts"]
+}

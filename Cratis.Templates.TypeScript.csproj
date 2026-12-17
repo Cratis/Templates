@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <PackageType>Template</PackageType>
+        <PackageId>Cratis.Templates.TypeScript</PackageId>
+        <PackageVersion>1.0.0</PackageVersion>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <Title>Cratis TypeScript Templates</Title>
+        <Description>A template for creating TypeScript web applications with Cratis Arc and Chronicle on Node</Description>
+        <Author>Cratis</Author>
+        <Authors>Cratis</Authors>
+        <PackageTags>dotnet;templates;cratis;arc;chronicle;web;typescript;node</PackageTags>
+        <PackageProjectUrl>https://www.cratis.io/templates/</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/Cratis/Templates</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageIcon>logo.png</PackageIcon>
+        <IncludeContentInPack>true</IncludeContentInPack>
+        <NoWarn>$(NoWarn);CS8805;CS0103;IDE0073;SA1512;SA1515;SA1005</NoWarn>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+
+        <!--
+            Template content includes files whose names start with a dot - .gitignore and .cratis/ai.json - that the scaffolded project needs. NuGet leaves those out
+            unless default excludes are turned off; the Content Remove items below keep
+            local tool output out instead.
+        -->
+        <NoDefaultExcludes>true</NoDefaultExcludes>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Remove="Templates\**\*" />
+        <None Remove="Templates\**\*" />
+    </ItemGroup>
+
+    <!--
+        Testing/ is gitignored scratch space for locally scaffolded applications.
+        It is absent from a fresh checkout, but the SDK's default **/*.cs glob
+        otherwise compiles whatever a developer has scaffolded there. Nothing
+        under Testing/ is packed.
+    -->
+    <ItemGroup>
+        <Compile Remove="Testing\**\*" />
+        <None Remove="Testing\**\*" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Content Include="Templates/Cratis.TypeScript/**/*" />
+
+        <!--
+            The Include above is a filesystem glob, so it also picks up anything
+            a local build has left inside the template folder - Node build
+            output, generated proxies and node_modules. CI packs from a fresh
+            checkout and never sees these, but `TestLocal.sh` and any maintainer
+            packing locally would otherwise ship compiled output inside the
+            template content, and scaffold it back out into consumers' projects.
+            These are the paths .gitignore already excludes from the repository.
+        -->
+        <Content Remove="Templates/Cratis.TypeScript/**/bin/**" />
+        <Content Remove="Templates/Cratis.TypeScript/**/obj/**" />
+        <Content Remove="Templates/Cratis.TypeScript/**/build/generated/**" />
+        <Content Remove="Templates/Cratis.TypeScript/**/dist/**" />
+        <Content Remove="Templates/Cratis.TypeScript/Features/generatedMetadata.ts" />
+        <Content Remove="Templates/Cratis.TypeScript/**/node_modules/**" />
+        <Content Remove="Templates/Cratis.TypeScript/**/.DS_Store" />
+        <Content Remove="Templates/Cratis.TypeScript/**/chronicle-data/**" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Update="README.md" Pack="true" PackagePath="/" />
+        <None Include="logo.png" Pack="true" PackagePath="/" />
+    </ItemGroup>
+</Project>

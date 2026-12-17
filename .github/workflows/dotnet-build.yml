@@ -28,6 +28,7 @@ on:
       - "Cratis.Templates.csproj"
       - "Cratis.Templates.Kotlin.csproj"
       - "Cratis.Templates.Java.csproj"
+      - "Cratis.Templates.TypeScript.csproj"
       - "Cratis.Templates.Extensions.csproj"
       - "Templates/**"
       - "verify-asset-layout.sh"
@@ -42,6 +43,7 @@ on:
       - "Cratis.Templates.csproj"
       - "Cratis.Templates.Kotlin.csproj"
       - "Cratis.Templates.Java.csproj"
+      - "Cratis.Templates.TypeScript.csproj"
       - "Cratis.Templates.Extensions.csproj"
       - "Templates/**"
       - "verify-asset-layout.sh"
@@ -106,12 +108,14 @@ jobs:
           dotnet build Cratis.Templates.csproj --configuration Release --no-restore
           dotnet build Cratis.Templates.Kotlin.csproj --configuration Release --no-restore
           dotnet build Cratis.Templates.Java.csproj --configuration Release --no-restore
+          dotnet build Cratis.Templates.TypeScript.csproj --configuration Release --no-restore
 
       - name: Validate package
         run: |
           dotnet pack Cratis.Templates.csproj --no-build --no-restore --configuration Release -o ./Artifacts/NuGet -p:PackageVersion=0.0.0-ci
           dotnet pack Cratis.Templates.Kotlin.csproj --no-build --no-restore --configuration Release -o ./Artifacts/NuGet -p:PackageVersion=0.0.0-ci
           dotnet pack Cratis.Templates.Java.csproj --no-build --no-restore --configuration Release -o ./Artifacts/NuGet -p:PackageVersion=0.0.0-ci
+          dotnet pack Cratis.Templates.TypeScript.csproj --no-build --no-restore --configuration Release -o ./Artifacts/NuGet -p:PackageVersion=0.0.0-ci
 
       - name: Validate non-interactive scaffold and pinned Yarn
         timeout-minutes: 5
@@ -409,7 +413,7 @@ jobs:
         shell: bash
         run: |
           ./install-local.sh
-          dotnet new list | grep 'cratis *\[C#\],Java,Kotlin'
+          dotnet new list | grep 'cratis *\[C#\],Java,Kotlin,TypeScript'
 
       - name: Scaffold JVM template applications
         timeout-minutes: 5
@@ -620,3 +624,84 @@ jobs:
       - name: Create, test, build and verify
         shell: bash
         run: Verification/Extensions/verify-extension-templates.sh ${{ matrix.mode }} ${{ matrix.first }} ${{ matrix.second }}
+
+  typescript-template:
+    # The Node backend and Vite frontend share a manifest. Build the scaffold
+    # against the published packages and the proxies generated from its source.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup .Net
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: ${{ env.DOTNET11_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Pack and install the TypeScript template
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          validation_root="$(mktemp -d)"
+          echo "validation_root=$validation_root" >> "$GITHUB_ENV"
+          dotnet build Cratis.Templates.TypeScript.csproj --configuration Release
+          dotnet pack Cratis.Templates.TypeScript.csproj --no-build --configuration Release -o "$validation_root/nuget" -p:PackageVersion=0.0.0-ci
+          dotnet new install "$validation_root/nuget/Cratis.Templates.TypeScript.0.0.0-ci.nupkg" --debug:custom-hive "$validation_root/hive"
+          dotnet new list cratis --debug:custom-hive "$validation_root/hive" | grep -E '[[:space:]]cratis[[:space:]]+TypeScript[[:space:]]'
+
+      - name: Scaffold TypeScript applications and validate project names
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          for name in ValidateCratisTypeScript Mesta.Reporting.App; do
+            app="$validation_root/$name"
+            dotnet new cratis --language TypeScript -n "$name" -o "$app" --debug:custom-hive "$validation_root/hive"
+            node --input-type=module - "$app" "$name" <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+
+          const [app, name] = process.argv.slice(2);
+          const readJson = path => JSON.parse(readFileSync(join(app, path), 'utf8'));
+          assert.equal(readJson('package.json').name, name.toLowerCase());
+          assert.equal(readJson('appsettings.json').Cratis.Chronicle.eventStore, name.replaceAll('.', ''));
+          NODE
+          done
+
+      - name: Type-check, lint and build scaffolded TypeScript applications
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          for app in "$validation_root/ValidateCratisTypeScript" "$validation_root/Mesta.Reporting.App"; do
+            (
+              cd "$app"
+              npm install --no-audit --no-fund
+              npm run generate-proxies
+              npm run type-check
+              npm run lint
+
+              violation=$'debugger;\nvar unused = 1;\n'
+              mkdir -p .cratis/ai/harnesses/pi/extensions
+              printf '%s' "$violation" > .cratis/ai/harnesses/pi/extensions/fixture.ts
+              npm run lint
+              rm -f .cratis/ai/harnesses/pi/extensions/fixture.ts
+
+              printf '%s' "$violation" > fixture-violation.ts
+              if npm run lint; then
+                echo "::error::lint did not flag a violation in application source"
+                exit 1
+              fi
+              rm -f fixture-violation.ts
+
+              npm run build
+            )
+          done

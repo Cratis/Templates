@@ -93,10 +93,12 @@ jobs:
           dotnet restore Cratis.Templates.csproj
           dotnet restore Cratis.Templates.Kotlin.csproj
           dotnet restore Cratis.Templates.Java.csproj
+          dotnet restore Cratis.Templates.TypeScript.csproj
           dotnet restore Cratis.Templates.Extensions.csproj
           dotnet pack Cratis.Templates.csproj --no-restore --configuration Release -o "${{ env.NUGET_OUTPUT }}" -p:PackageVersion=${{ steps.release.outputs.version }}
           dotnet pack Cratis.Templates.Kotlin.csproj --no-restore --configuration Release -o "${{ env.NUGET_OUTPUT }}" -p:PackageVersion=${{ steps.release.outputs.version }}
           dotnet pack Cratis.Templates.Java.csproj --no-restore --configuration Release -o "${{ env.NUGET_OUTPUT }}" -p:PackageVersion=${{ steps.release.outputs.version }}
+          dotnet pack Cratis.Templates.TypeScript.csproj --no-restore --configuration Release -o "${{ env.NUGET_OUTPUT }}" -p:PackageVersion=${{ steps.release.outputs.version }}
           dotnet pack Cratis.Templates.Extensions.csproj --no-restore --configuration Release -o "${{ env.NUGET_OUTPUT }}" -p:PackageVersion=${{ steps.release.outputs.version }}
 
       - name: NuGet trusted-publishing login
@@ -129,13 +131,14 @@ jobs:
           fi
           deadline=$((SECONDS + NUGET_INDEX_TIMEOUT_SECONDS))
           # Every package cut by this release must be downloadable from NuGet.
-          # The C# package is additionally scaffolded and built; the Kotlin and Java
+          # The C# package is additionally scaffolded and built; the Kotlin, Java and TypeScript
           # templates' generated projects are compile-validated by the .NET Build
           # workflow, so here we only prove the published bits install and scaffold.
           packages=(
             "cratis.templates"
             "cratis.templates.kotlin"
             "cratis.templates.java"
+            "cratis.templates.typescript"
             "cratis.templates.extensions"
           )
 
@@ -170,6 +173,9 @@ jobs:
           dotnet new cratis -n ValidatePublishedKotlin -o "$kotlin_root" --language Kotlin --packageManager none --allow-scripts Yes
           java_root="$RUNNER_TEMP/published-java-template"
           dotnet new cratis -n ValidatePublishedJava -o "$java_root" --language Java --packageManager none --allow-scripts Yes
+
+          typescript_root="$RUNNER_TEMP/published-typescript-template"
+          dotnet new cratis -n ValidatePublishedTypeScript -o "$typescript_root" --language TypeScript --allow-scripts Yes
 
           # The extension templates are what cratis extension new instantiates: prove the published bits scaffold both.
           dotnet new cratis-extension -n ValidatePublishedExtension -o "$RUNNER_TEMP/published-extension" --Backend go --Frontend react --DisplayName "Validate" --Description "Validate" --Publisher example

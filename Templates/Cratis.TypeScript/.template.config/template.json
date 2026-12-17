@@ -1,0 +1,170 @@
+{
+    "$schema": "http://json.schemastore.org/template",
+    "author": "Cratis",
+    "classifications": [
+        "Web",
+        "Node.js",
+        "TypeScript",
+        "Cratis",
+        "Arc",
+        "Chronicle"
+    ],
+    "identity": "Cratis.Templates.Web.TypeScript",
+    "groupIdentity": "Cratis.Templates.Cratis",
+    "name": "Cratis TypeScript Application",
+    "shortName": "cratis",
+    "description": "A full-stack Cratis application on Node.js with a React frontend",
+    "tags": {
+        "language": "TypeScript",
+        "type": "project"
+    },
+    "sourceName": "CratisApp",
+    "preferNameDirectory": true,
+    "forms": {
+        "storageSafe": {
+            "identifier": "replace",
+            "pattern": "[^a-zA-Z0-9_-]",
+            "replacement": ""
+        },
+        "packageSafe": {
+            "identifier": "replace",
+            "pattern": "[^a-zA-Z0-9._-]",
+            "replacement": "-"
+        },
+        "packageLowerCase": {
+            "identifier": "lowerCase"
+        },
+        "packageName": {
+            "identifier": "chain",
+            "steps": [
+                "packageSafe",
+                "packageLowerCase"
+            ]
+        }
+    },
+    "symbols": {
+        "eventStoreName": {
+            "type": "derived",
+            "valueSource": "name",
+            "valueTransform": "storageSafe",
+            "replaces": "EVENT_STORE_NAME"
+        },
+        "npmPackageName": {
+            "type": "derived",
+            "valueSource": "name",
+            "valueTransform": "packageName",
+            "replaces": "PACKAGE_NAME"
+        },
+        "Database": {
+            "type": "parameter",
+            "datatype": "choice",
+            "choices": [
+                {
+                    "choice": "MongoDB"
+                }
+            ],
+            "defaultValue": "MongoDB",
+            "replaces": "DATABASE",
+            "enableQuotelessLiterals": true
+        },
+        "SkipAiUpdateInstructions": {
+            "type": "parameter",
+            "datatype": "bool",
+            "defaultValue": "false",
+            "description": "Suppress the cratis ai update hint in the getting-started instructions (the Cratis CLI runs the update automatically)."
+        },
+        "databaseKernelConnectionDetails": {
+            "type": "generated",
+            "generator": "constant",
+            "replaces": "DATABASE_KERNEL_CONNECTION",
+            "parameters": {
+                "value": "mongodb://localhost:27017"
+            }
+        },
+        "databaseDependsOn": {
+            "type": "generated",
+            "generator": "constant",
+            "replaces": "DATABASE_DEPENDS_ON",
+            "parameters": {
+                "value": ""
+            }
+        },
+        "databaseVolumes": {
+            "type": "generated",
+            "generator": "constant",
+            "replaces": "DATABASE_VOLUMES",
+            "parameters": {
+                "value": ""
+            }
+        },
+        "databaseService": {
+            "type": "generated",
+            "generator": "constant",
+            "replaces": "DATABASE_SERVICE",
+            "parameters": {
+                "value": ""
+            }
+        },
+        "databaseTopVolumes": {
+            "type": "generated",
+            "generator": "constant",
+            "replaces": "DATABASE_TOP_VOLUMES",
+            "parameters": {
+                "value": ""
+            }
+        }
+    },
+    "sources": [
+        {
+            "exclude": [
+                "**/.template.config/**",
+                "**/node_modules/**",
+                "**/dist/**",
+                "**/build/**",
+                "Features/generatedMetadata.ts"
+            ]
+        }
+    ],
+    "postActions": [
+        {
+            "description": "Make run.sh executable.",
+            "manualInstructions": [
+                {
+                    "text": "Run 'chmod +x run.sh'"
+                }
+            ],
+            "actionId": "cb9a6cf3-4f5c-4860-b9d2-03a574959774",
+            "args": {
+                "+x": "run.sh"
+            },
+            "continueOnError": true
+        },
+        {
+            "description": "Show getting started instructions.",
+            "actionId": "AC1156F7-BB77-4DB8-B28F-24EEBCCA1E5C",
+            "continueOnError": true,
+            "manualInstructions": [
+                {
+                    "text": "Requirements: Node.js 22.19.0 or newer and Docker.\nRun ./run.sh to start the application, or see README.md for manual setup."
+                }
+            ],
+            "args": {
+                "files": "1"
+            }
+        },
+        {
+            "description": "Show the Cratis AI update hint.",
+            "actionId": "AC1156F7-BB77-4DB8-B28F-24EEBCCA1E5C",
+            "condition": "(SkipAiUpdateInstructions != true)",
+            "continueOnError": true,
+            "manualInstructions": [
+                {
+                    "text": "Your project ships with a .cratis/ai.json holding its Cratis AI configuration.\nMake sure the Cratis CLI is installed - see https://www.cratis.io/cli/ - and run:\n    cratis ai update\nto get all the AI rules, skills, and coding agent integration in place."
+                }
+            ],
+            "args": {
+                "files": "1"
+            }
+        }
+    ]
+}

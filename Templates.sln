@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cratis.Templates", "Cratis.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cratis.Templates.Kotlin", "Cratis.Templates.Kotlin.csproj", "{3E4F52B9-6C07-4E7B-9E4B-7C6D2A83D5F4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cratis.Templates.TypeScript", "Cratis.Templates.TypeScript.csproj", "{2CBD5334-D79C-4D42-8970-1E04010CCF87}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cratis.Templates.Java", "Cratis.Templates.Java.csproj", "{A9D63831-73F9-45A2-863C-59B7B5F3A2C8}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cratis.Templates.Extensions", "Cratis.Templates.Extensions.csproj", "{40077D36-56D7-43C1-9D5D-8F709CCC24A1}"
@@ -45,6 +47,18 @@ Global
 		{3E4F52B9-6C07-4E7B-9E4B-7C6D2A83D5F4}.Release|x64.Build.0 = Release|Any CPU
 		{3E4F52B9-6C07-4E7B-9E4B-7C6D2A83D5F4}.Release|x86.ActiveCfg = Release|Any CPU
 		{3E4F52B9-6C07-4E7B-9E4B-7C6D2A83D5F4}.Release|x86.Build.0 = Release|Any CPU
+		{2CBD5334-D79C-4D42-8970-1E04010CCF87}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2CBD5334-D79C-4D42-8970-1E04010CCF87}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2CBD5334-D79C-4D42-8970-1E04010CCF87}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{2CBD5334-D79C-4D42-8970-1E04010CCF87}.Debug|x64.Build.0 = Debug|Any CPU
+		{2CBD5334-D79C-4D42-8970-1E04010CCF87}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{2CBD5334-D79C-4D42-8970-1E04010CCF87}.Debug|x86.Build.0 = Debug|Any CPU
+		{2CBD5334-D79C-4D42-8970-1E04010CCF87}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2CBD5334-D79C-4D42-8970-1E04010CCF87}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2CBD5334-D79C-4D42-8970-1E04010CCF87}.Release|x64.ActiveCfg = Release|Any CPU
+		{2CBD5334-D79C-4D42-8970-1E04010CCF87}.Release|x64.Build.0 = Release|Any CPU
+		{2CBD5334-D79C-4D42-8970-1E04010CCF87}.Release|x86.ActiveCfg = Release|Any CPU
+		{2CBD5334-D79C-4D42-8970-1E04010CCF87}.Release|x86.Build.0 = Release|Any CPU
 		{A9D63831-73F9-45A2-863C-59B7B5F3A2C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{A9D63831-73F9-45A2-863C-59B7B5F3A2C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A9D63831-73F9-45A2-863C-59B7B5F3A2C8}.Debug|x64.ActiveCfg = Debug|Any CPU
