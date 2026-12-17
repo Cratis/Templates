@@ -8,17 +8,11 @@ import io.cratis.fundamentals.concepts.ConceptAs;
 /**
  * Represents the name of something in the domain.
  *
- * A concept implements the Fundamentals contract (the method shape Arc reads)
- * and Chronicle's contract (the property shape the Chronicle client serializer
- * reads) so the value flows through commands, events, and read models alike.
+ * A concept wraps a single value. The record's {@code value()} implements the
+ * Fundamentals contract that Arc and Chronicle both read, so the value flows
+ * through commands, events, and read models alike.
+ *
+ * @param value The wrapped value.
  */
-public record SomeName(String value) implements ConceptAs<String>, io.cratis.chronicle.concepts.ConceptAs<String> {
-    /**
-     * The wrapped name, as read by the Chronicle client.
-     * @return The name.
-     */
-    @Override
-    public String getValue() {
-        return value;
-    }
+public record SomeName(String value) implements ConceptAs<String> {
 }
