@@ -12,7 +12,7 @@ Read the [Cratis documentation](https://www.cratis.io), or join the [Cratis Disc
 
 - A JDK **17**. The build's Gradle toolchain requires Java 17 and does not download one, so a newer JDK on its own fails with `Cannot find a Java installation ... matching: {languageVersion=17 ...}`. Point `JAVA_HOME` at a JDK 17.
 - Docker with the Compose plugin (`docker compose`), for the local Chronicle development container
-- Node.js `^20.19.0` or `>=22.12.0` and a package manager (`yarn`, `pnpm` or `npm`)
+- Node.js `^20.19.0`, `^22.13.0` or `>=24` (ESLint 10 does not support Node 22.12 or 23) and a package manager (`yarn`, `pnpm` or `npm`)
 
 ## Getting started
 
