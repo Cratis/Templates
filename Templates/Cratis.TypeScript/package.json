@@ -3,14 +3,15 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "yarn@4.18.0",
   "engines": {
     "node": "^22.19.0 || >=24"
   },
   "scripts": {
     "dev": "node dev.mjs",
     "generate-proxies": "node generate-proxies.mjs",
-    "type-check": "tsc --noEmit && tsc --noEmit -p .frontend/tsconfig.json",
-    "build": "npm run generate-proxies && tsc && vite build --config .frontend/vite.config.ts",
+    "type-check": "tsc6 --noEmit && tsc6 --noEmit -p .frontend/tsconfig.json",
+    "build": "yarn generate-proxies && tsc6 && vite build --config .frontend/vite.config.ts",
     "lint": "eslint .",
     "start": "node dist/backend/main.js"
   },
