@@ -113,10 +113,11 @@ jobs:
         run: dotnet nuget push "$NUGET_OUTPUT/*.nupkg" --skip-duplicate --timeout 900 --api-key "$NUGET_API_KEY" --source "github"
 
       - name: Add comment for NuGet package
-        uses: mshick/add-pr-comment@a96c578acba98b60f16c6866d5f20478dc4ef68b # v1
+        uses: mshick/add-pr-comment@ec328af66588ab8f77cdeb2c264f14aba45bbf59 # v3.12.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          message-id: nuget-${{ needs.release.outputs.version }}
           message: |
             NuGet package for this PR:
             Cratis.Templates ${{ needs.release.outputs.version }}
