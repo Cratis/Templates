@@ -76,7 +76,7 @@ In the backend, make the changes described for [existing Cratis web applications
 The new volume starts empty. To keep your data, start the app host once so that Docker creates the volume, stop it, and find the volume name with `docker volume ls`. Then copy the files into it, replacing what the first start created:
 
 ```bash
-docker run --rm -v "$PWD/chronicle-data:/from:ro" -v <volume name>:/data alpine sh -c 'rm -f /data/* && cp -a /from/. /data/'
+docker run --rm -v "$PWD/chronicle-data:/from:ro" -v <volume name>:/data alpine sh -c 'find /data -maxdepth 1 -type f -delete && cp -a /from/. /data/'
 ```
 
 The copy does not repair a file that is already damaged. Check your data after the move, and keep the backup until you have.
