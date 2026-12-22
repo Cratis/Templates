@@ -84,7 +84,7 @@ The choice determines:
 
 - How the backend reads read models: `Cratis.Arc.MongoDB` for MongoDB, `Cratis.Arc.EntityFrameworkCore` for PostgreSQL and SQL Server, and through Chronicle itself for SQLite.
 - How the Chronicle container in `docker-compose.yml` stores its data: its embedded MongoDB, a PostgreSQL or SQL Server container, or SQLite files on the `chronicle-data` Docker volume.
-- Where the read models live. With a SQL database, `Cratis:Chronicle:DefaultSinkTypeId` is `SQL`, Chronicle projects a `Listings` table into the `chronicle+EVENT_STORE_NAME` database. With PostgreSQL and SQL Server, `ConnectionStrings:Cratis` points Entity Framework Core at it. With SQLite, the database is a file that only Chronicle may open. Do not mount it into your machine or read it from your application: file locks do not cross Docker Desktop's virtual machine boundary, and the data gets lost or corrupted.
+- Where the read models live. With a SQL database, `Cratis:Chronicle:DefaultSinkTypeId` is `SQL`, and Chronicle projects a `Listings` table into the `chronicle+EVENT_STORE_NAME` database. With PostgreSQL and SQL Server, `ConnectionStrings:Cratis` points Entity Framework Core at it. With SQLite, the database is a file that only Chronicle may open. Do not mount it into your machine or read it from your application: file locks do not cross Docker Desktop's virtual machine boundary, and the data gets lost or corrupted.
 
 
 ## AI assistance
