@@ -80,11 +80,13 @@ function web(root, connectionFile = join(root, 'appsettings.json')) {
     check(settingsFile, settings.Cratis?.Chronicle?.EventStore === store, `EventStore must be ${store}`);
     routing(root, settings);
     const sql = settings.Cratis?.Chronicle?.DefaultSinkTypeId === 'SQL';
-    if (sql) {
+    // The SQLite files belong to Chronicle: the application has no connection to them and no context.
+    const sqlite = read(join(root, `${name}.csproj`)).includes('<CratisDatabase>SQLite</CratisDatabase>');
+    if (sql && !sqlite) {
         contains(connectionFile, `chronicle+${store}`);
         const context = join(root, `${id}DbContext.cs`);
         contains(context, `class ${id}DbContext`);
-    } else {
+    } else if (!sql) {
         check(settingsFile, settings.Cratis?.MongoDB?.Database === store, `Database must be ${store}`);
     }
     const vite = join(root, '.frontend/vite.config.ts');
