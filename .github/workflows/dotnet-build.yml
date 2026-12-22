@@ -36,6 +36,8 @@ on:
       - "verify-registration-identity.sh"
       - "verify-arc-major.sh"
       - "Verification/**"
+      - ".github/scripts/confirm-nuget.ps1"
+      - ".github/workflows/confirm-nuget-publication.yml"
       - ".github/workflows/dotnet-build.yml"
       - ".github/workflows/publish.yml"
   pull_request:
@@ -53,6 +55,8 @@ on:
       - "verify-registration-identity.sh"
       - "verify-arc-major.sh"
       - "Verification/**"
+      - ".github/scripts/confirm-nuget.ps1"
+      - ".github/workflows/confirm-nuget-publication.yml"
       - ".github/workflows/dotnet-build.yml"
       - ".github/workflows/publish.yml"
 
@@ -89,6 +93,10 @@ jobs:
       - name: Verify the template-set catalog
         timeout-minutes: 2
         run: node --test Verification/Catalog/verify-catalog.test.mjs && node Verification/Catalog/verify-catalog.mjs
+
+      - name: Test NuGet publication confirmation
+        timeout-minutes: 2
+        run: node --test Verification/NuGet/confirm-nuget.test.mjs
 
       - name: Enable Corepack
         run: |
