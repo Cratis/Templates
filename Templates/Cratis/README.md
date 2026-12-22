@@ -55,7 +55,7 @@ Vite opens `http://localhost:9000` in your browser and forwards `/api`, `/.crati
 
 The Workbench uses the development account described in the [Chronicle Workbench development guide](https://www.cratis.io/chronicle/workbench/development/).
 
-To stop, press Ctrl+C in both terminals and run `docker compose down`. With MongoDB, the events and read models live inside the Chronicle container and are removed with it; use `docker compose stop` to keep them.
+To stop, press Ctrl+C in both terminals and run `docker compose down`. With MongoDB, the events and read models live inside the Chronicle container and are removed with it; use `docker compose stop` to keep them. With SQLite, they are on the `chronicle-data` Docker volume, which `docker compose down` keeps and `docker compose down -v` deletes.
 
 > [!CAUTION]
 > The compose file publishes its ports on every network interface, and Chronicle runs with well-known development credentials. Use it only on a trusted machine, or prefix each port mapping with `127.0.0.1:` to keep it local.
@@ -82,9 +82,9 @@ dotnet new cratis --Database SQLite
 
 The choice determines:
 
-- Which Arc read-model package the project uses: `Cratis.Arc.MongoDB` for MongoDB, `Cratis.Arc.EntityFrameworkCore` for the others.
-- How the Chronicle container in `docker-compose.yml` stores its data: its embedded MongoDB, a PostgreSQL or SQL Server container, or SQLite files in the `chronicle-data` folder of this project.
-- Where the read models live. With a SQL database, `Cratis:Chronicle:DefaultSinkTypeId` is `SQL`, Chronicle projects the `Listings` table into the `chronicle+EVENT_STORE_NAME` database (for SQLite, the file `chronicle-data/chronicle+EVENT_STORE_NAME.db`), and `ConnectionStrings:Cratis` points Entity Framework Core at it.
+- How the backend reads read models: `Cratis.Arc.MongoDB` for MongoDB, `Cratis.Arc.EntityFrameworkCore` for PostgreSQL and SQL Server, and through Chronicle itself for SQLite.
+- How the Chronicle container in `docker-compose.yml` stores its data: its embedded MongoDB, a PostgreSQL or SQL Server container, or SQLite files on the `chronicle-data` Docker volume.
+- Where the read models live. With a SQL database, `Cratis:Chronicle:DefaultSinkTypeId` is `SQL`, Chronicle projects a `Listings` table into the `chronicle+EVENT_STORE_NAME` database. With PostgreSQL and SQL Server, `ConnectionStrings:Cratis` points Entity Framework Core at it. With SQLite, the database is a file that only Chronicle may open. Do not mount it into your machine or read it from your application: file locks do not cross Docker Desktop's virtual machine boundary, and the data gets lost or corrupted.
 
 
 ## AI assistance
@@ -111,7 +111,7 @@ Directory.Packages.props  - Central package versions, as major ranges such as 25
 .editorconfig             - Code style rules
 Program.cs                - Application entry point
 GlobalUsings.cs           - Global using directives
-CratisAppDbContext.cs     - Entity Framework Core context for the SQL database choices
+CratisAppDbContext.cs     - Entity Framework Core context (PostgreSQL and SQL Server only)
 appsettings.json          - Chronicle, database, and route configuration
 package.json              - Frontend dependencies and scripts
 tsconfig.json             - TypeScript configuration

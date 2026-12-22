@@ -6,6 +6,11 @@ builder.AddServiceDefaults();
 builder.AddCratis(
     configureChronicleBuilder: chronicleBuilder => chronicleBuilder.WithCamelCaseNamingPolicy(),
     configureArcBuilder: arcBuilder => arcBuilder.WithMongoDB(configureMongoDB: mongoBuilder => mongoBuilder.WithCamelCaseNamingPolicy()));
+#elif cratisSqlite
+// The application reads its read models through Chronicle and must never open the SQLite files itself:
+// they are on a Docker volume, and a process outside it does not see Chronicle's file locks, which
+// corrupts the data. The read model tables are named as declared, so no camel-case naming policy.
+builder.AddCratis();
 #else
 // Chronicle's SQL sink names tables and columns after the read model (Listings, Id, Name), which is
 // what Entity Framework Core maps by default, so the camel-case naming policy is left out here.

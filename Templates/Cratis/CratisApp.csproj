@@ -44,10 +44,12 @@
         <PackageReference Include="Cratis.Arc.MongoDB" />
     </ItemGroup>
 
+<!--#if (!cratisSqlite) -->
     <ItemGroup Condition="'$(CratisDatabase)' != 'MongoDB'">
         <PackageReference Include="Cratis.Arc.EntityFrameworkCore" />
     </ItemGroup>
 
+<!--#endif -->
     <ItemGroup Condition="'$(Configuration)' == 'Debug'">
         <PackageReference Include="Cratis.Arc.Chronicle.Testing" />
         <PackageReference Include="Cratis.Chronicle.Testing" />

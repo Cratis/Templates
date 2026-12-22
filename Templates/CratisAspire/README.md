@@ -63,7 +63,7 @@ dotnet new cratis-aspire --Database SQLite
 
 The choice determines:
 
-- Which Arc read-model integration the backend uses: MongoDB, or Entity Framework Core with `Cratis:Chronicle:DefaultSinkTypeId` set to `SQL`.
+- How the backend reads read models: MongoDB, Entity Framework Core for PostgreSQL and SQL Server, or through Chronicle itself for SQLite. Every choice except MongoDB sets `Cratis:Chronicle:DefaultSinkTypeId` to `SQL`.
 - How the app host provisions Chronicle. It always runs the Chronicle development image, with its embedded MongoDB for the default, or storing its data in a PostgreSQL or SQL Server container or in SQLite files in a `chronicle-data` folder next to the solution.
 - Which connections the backend receives: the Chronicle address with the development client credentials, plus the embedded MongoDB, or the `chronicle+EVENT_STORE_NAME` database Chronicle projects read models into.
 

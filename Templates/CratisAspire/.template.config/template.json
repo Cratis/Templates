@@ -119,6 +119,10 @@
         },
         "cratisEntityFrameworkCore": {
             "type": "computed",
+            "value": "(Database == \"PostgreSQL\" || Database == \"MsSql\")"
+        },
+        "cratisSqlSink": {
+            "type": "computed",
             "value": "(Database != \"MongoDB\")"
         },
         "SkipAiUpdateInstructions": {
@@ -132,6 +136,14 @@
         {
             "exclude": [
                 "**/.template.config/**"
+            ],
+            "modifiers": [
+                {
+                    "condition": "(Database == \"SQLite\")",
+                    "exclude": [
+                        "CratisAspire/CratisAspireDbContext.cs"
+                    ]
+                }
             ]
         }
     ],
