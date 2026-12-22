@@ -148,7 +148,8 @@ Updating the templates does not change your application, and your data does not 
    ```bash
    docker compose run --rm --no-deps -v "$PWD/chronicle-data:/from:ro" --entrypoint sh chronicle -c '
      [ -f /from/chronicle.db ] || { echo "No data in ./chronicle-data. Nothing was copied." >&2; exit 1; }
-     [ -z "$(find /data -type f)" ] || { echo "The volume already holds files. Nothing was copied." >&2; exit 1; }
+     files=$(find /data ! -type d) || { echo "Could not read the volume. Nothing was copied." >&2; exit 1; }
+     [ -z "$files" ] || { echo "The volume already holds files. Nothing was copied." >&2; exit 1; }
      cp -a /from/. /data/'
    ```
 

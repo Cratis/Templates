@@ -374,7 +374,10 @@ jobs:
       - name: Verify that only Chronicle opens the SQLite files
         timeout-minutes: 10
         shell: bash
-        run: Verification/Sqlite/verify-sqlite.sh "$validation_root/ValidateCratisSqlite" "$validation_root/ValidateCratisAspireSqlite"
+        run: |
+          set -euo pipefail
+          node --test Verification/Sqlite/verify-sqlite.test.mjs
+          node Verification/Sqlite/verify-sqlite.mjs "$validation_root/ValidateCratisSqlite" "$validation_root/ValidateCratisAspireSqlite"
 
       - name: Validate registration returns the persisted identity
         timeout-minutes: 10

@@ -86,7 +86,8 @@ To change it, run these commands from the solution folder, the one that holds `c
    ```bash
    docker run --rm -v "$PWD/chronicle-data:/from:ro" -v mystore-chronicle-data:/data alpine sh -c '
      [ -f /from/chronicle.db ] || { echo "No data in ./chronicle-data. Nothing was copied." >&2; exit 1; }
-     [ -z "$(ls -A /data)" ] || { echo "The volume is not empty. Nothing was copied." >&2; exit 1; }
+     files=$(ls -A /data) || { echo "Could not read the volume. Nothing was copied." >&2; exit 1; }
+     [ -z "$files" ] || { echo "The volume is not empty. Nothing was copied." >&2; exit 1; }
      cp -a /from/. /data/'
    ```
 
