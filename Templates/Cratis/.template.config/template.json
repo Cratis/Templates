@@ -131,7 +131,7 @@
                 "cases": [
                     {
                         "condition": "(Database == \"SQLite\")",
-                        "value": "volumes:\n      - ./chronicle-data:/data"
+                        "value": "volumes:\n      # Only Chronicle may open the SQLite files. Keep them on a volume: a process on your machine\n      # does not see Chronicle's file locks through Docker Desktop and would corrupt them.\n      - chronicle-data:/data"
                     },
                     {
                         "condition": "(Database != \"SQLite\")",
@@ -171,7 +171,7 @@
                 "cases": [
                     {
                         "condition": "(Database == \"SQLite\")",
-                        "value": ""
+                        "value": "volumes:\n  chronicle-data:"
                     },
                     {
                         "condition": "(Database != \"SQLite\")",
@@ -284,7 +284,15 @@
             "type": "computed",
             "value": "(Database == \"MongoDB\")"
         },
+        "cratisSqlite": {
+            "type": "computed",
+            "value": "(Database == \"SQLite\")"
+        },
         "cratisEntityFrameworkCore": {
+            "type": "computed",
+            "value": "(Database == \"PostgreSQL\" || Database == \"MsSql\")"
+        },
+        "cratisSqlSink": {
             "type": "computed",
             "value": "(Database != \"MongoDB\")"
         },
@@ -302,7 +310,7 @@
             ],
             "modifiers": [
                 {
-                    "condition": "(Database == \"MongoDB\")",
+                    "condition": "(Database == \"MongoDB\" || Database == \"SQLite\")",
                     "exclude": [
                         "CratisAppDbContext.cs"
                     ]

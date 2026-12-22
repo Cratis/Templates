@@ -239,8 +239,12 @@ jobs:
           # the conditional csproj wiring, and the preprocessor branches compile.
           run_dotnet_new dotnet new cratis -n ValidateCratisPostgreSql -o "$validation_root/ValidateCratisPostgreSql" --Framework net11.0 --packageManager none --Database PostgreSQL --allow-scripts Yes
           build_generated_project "$validation_root/ValidateCratisPostgreSql"
+          run_dotnet_new dotnet new cratis -n ValidateCratisSqlite -o "$validation_root/ValidateCratisSqlite" --Framework net11.0 --packageManager none --Database SQLite --allow-scripts Yes
+          build_generated_project "$validation_root/ValidateCratisSqlite"
           run_dotnet_new dotnet new cratis-aspire -n ValidateCratisAspirePostgreSql -o "$validation_root/ValidateCratisAspirePostgreSql" --Framework net11.0 --Database PostgreSQL
           build_generated_project "$validation_root/ValidateCratisAspirePostgreSql"
+          run_dotnet_new dotnet new cratis-aspire -n ValidateCratisAspireSqlite -o "$validation_root/ValidateCratisAspireSqlite" --Framework net11.0 --Database SQLite
+          build_generated_project "$validation_root/ValidateCratisAspireSqlite"
 
           run_dotnet_new dotnet new cratis -n Mesta.Reporting.App -o "$validation_root/DottedCratis" --Framework net11.0 --packageManager none --allow-scripts No
           build_generated_project "$validation_root/DottedCratis"
@@ -358,12 +362,22 @@ jobs:
           node Verification/ProjectNames/verify-project-names.mjs --name ValidateCratisPostgreSql web="$validation_root/ValidateCratisPostgreSql"
           node Verification/ProjectNames/verify-project-names.mjs --name ValidateCratisAspire aspire="$validation_root/ValidateCratisAspire"
           node Verification/ProjectNames/verify-project-names.mjs --name ValidateCratisAspirePostgreSql aspire="$validation_root/ValidateCratisAspirePostgreSql"
+          node Verification/ProjectNames/verify-project-names.mjs --name ValidateCratisSqlite web="$validation_root/ValidateCratisSqlite"
+          node Verification/ProjectNames/verify-project-names.mjs --name ValidateCratisAspireSqlite aspire="$validation_root/ValidateCratisAspireSqlite"
           node Verification/ProjectNames/verify-project-names.mjs --name ValidateChronicleConsole console="$validation_root/ValidateChronicleConsole"
           node Verification/ProjectNames/verify-project-names.mjs --name ValidateChronicleWeb chronicle-web="$validation_root/ValidateChronicleWeb"
           node Verification/ProjectNames/verify-project-names.mjs --name Mesta.Reporting.App \
             web="$validation_root/DottedCratis" web="$validation_root/DottedCratisPostgreSql" \
             aspire="$validation_root/DottedCratisAspire" console="$validation_root/DottedChronicleConsole" \
             chronicle-web="$validation_root/DottedChronicleWeb"
+
+      - name: Verify that only Chronicle opens the SQLite files
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test Verification/Sqlite/verify-sqlite.test.mjs
+          node Verification/Sqlite/verify-sqlite.mjs "$validation_root/ValidateCratisSqlite" "$validation_root/ValidateCratisAspireSqlite"
 
       - name: Validate registration returns the persisted identity
         timeout-minutes: 10

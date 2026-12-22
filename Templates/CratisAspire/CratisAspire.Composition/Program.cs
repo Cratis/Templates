@@ -36,14 +36,13 @@ var chronicle = builder
     .WaitFor(chronicleDatabase);
 #endif
 #if cratisSqlite
-// Chronicle writes its SQLite files to a folder on this machine, so the backend can read the
-// read models Chronicle projects into chronicle+<event store>.db.
-var dataFolder = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "chronicle-data"));
-Directory.CreateDirectory(dataFolder);
+// Only Chronicle opens the SQLite files, so they are on a Docker volume named after this app host. The
+// backend reads through Chronicle and must never open them: a process outside the volume does not see
+// Chronicle's file locks, which corrupts the data.
 var chronicle = builder
     .AddCratisChronicle(configure: chronicleBuilder => chronicleBuilder.WithSqlite("Data Source=/data/chronicle.db"))
-    .WithImageTag(ChronicleContainerImageTags.DevelopmentTag)
-    .WithBindMount(dataFolder, "/data");
+    .WithImageTag(ChronicleContainerImageTags.DevelopmentTag);
+chronicle.WithVolume(VolumeNameGenerator.Generate(chronicle, "data"), "/data");
 #endif
 
 // The Chronicle client reads Cratis:Chronicle:ConnectionString rather than Aspire's ConnectionStrings,
@@ -63,9 +62,6 @@ builder.AddProject<Projects.CratisAspire>("backend")
 #if (cratisPostgreSql || cratisMsSql)
     .WithReference(readModels)
     .WaitFor(readModels)
-#endif
-#if cratisSqlite
-    .WithEnvironment("ConnectionStrings__Cratis", $"Data Source={Path.Combine(dataFolder, "chronicle+EVENT_STORE_NAME.db")}")
 #endif
     .WaitFor(chronicle);
 

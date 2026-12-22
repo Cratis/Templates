@@ -51,7 +51,7 @@ In a second terminal, run `yarn dev` from the nested `MyStore` web-project folde
 
 When you finish, stop Vite and then the app host in their terminals. This setup is managed by the app host, not Compose; do not apply the plain web template's Compose cleanup commands to it.
 
-Choose a different database at creation time, in place of the first scaffold command, not as another command inside the solution you just created. With a database other than MongoDB, the app host starts a PostgreSQL or SQL Server container (or, for SQLite, uses a `chronicle-data` folder next to the solution), stores Chronicle's data there, and gives the backend a connection to the `chronicle+<event store>` database Chronicle projects read models into. The backend reads them through Entity Framework Core:
+Choose a different database at creation time, in place of the first scaffold command, not as another command inside the solution you just created. With PostgreSQL or SQL Server, the app host starts that database in a container, stores Chronicle's data there, and gives the backend a connection to the `chronicle+<event store>` database Chronicle projects read models into. The backend reads them through Entity Framework Core. With SQLite, Chronicle keeps its files on a Docker volume named after your app host, and the backend reads through Chronicle. Only Chronicle may open those files: a process on your machine does not see file locks inside Docker Desktop's virtual machine, so sharing them loses or corrupts data.
 
 ```bash
 dotnet new cratis-aspire -n MyStore --Database PostgreSQL
@@ -60,6 +60,42 @@ dotnet new cratis-aspire -n MyStore --Database PostgreSQL
 ## What it is for
 
 Use the Composition project when you need to change which services start together or how their connections reach the backend. The web project still owns the sample slices and frontend; changing an application feature does not require moving it into the app host. If you prefer to start the backend and containers separately, use the plain [Cratis Web Application](/templates/cratis-web/) template.
+
+## Existing SQLite applications
+
+Applications created with `--Database SQLite` by an earlier version of this template share a `chronicle-data` folder between the Chronicle container and the backend. On Docker Desktop this can lose or corrupt data, including events. Opening the file read-only does not help. Your application and your data do not change when you update the templates.
+
+To change it, run these commands from the solution folder, the one that holds `chronicle-data`:
+
+1. Stop the app host, then back up the folder. It must include the `-wal` and `-shm` files next to each database, so copy the whole folder, and only while the app host is stopped.
+
+   ```bash
+   cp -a chronicle-data chronicle-data.backup
+   ```
+
+2. In the Composition project, remove `.WithBindMount(dataFolder, "/data")`, the `dataFolder` lines and the `ConnectionStrings__Cratis` setting for the backend, and give Chronicle a volume with a name of your own that no other application uses:
+
+   ```csharp
+   chronicle.WithVolume("mystore-chronicle-data", "/data");
+   ```
+
+3. In the backend, make the changes described for [existing Cratis web applications](/templates/cratis-web/#existing-sqlite-applications) so that it reads through Chronicle.
+
+4. Before you start the app host again, copy your data into the volume. Docker creates the volume if it does not exist:
+
+   ```bash
+   docker run --rm -v "$PWD/chronicle-data:/from:ro" -v mystore-chronicle-data:/data alpine sh -c '
+     [ -f /from/chronicle.db ] || { echo "No data in ./chronicle-data. Nothing was copied." >&2; exit 1; }
+     files=$(ls -A /data) || { echo "Could not read the volume. Nothing was copied." >&2; exit 1; }
+     [ -z "$files" ] || { echo "The volume is not empty. Nothing was copied." >&2; exit 1; }
+     cp -a /from/. /data/'
+   ```
+
+   The command copies only into an empty volume, and it never deletes anything. If it reports that the volume is not empty, keep that volume and choose another name, both in the Composition project and in the command. Do not start the app host before the copy has succeeded.
+
+5. Start the app host, and check your events in the Workbench and your data in the application.
+
+Keep `chronicle-data` and `chronicle-data.backup` until you have checked your events. The copy does not repair a file that is already damaged.
 
 ## AI assistance
 

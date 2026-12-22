@@ -76,7 +76,7 @@ cd MyApp
 ```
 
 - Many templates accept parameters; run `dotnet new <shortname> --help` to see available options. The .NET templates target `net11.0`, so you need the .NET 11 SDK. The Kotlin and Java templates need a JDK 17 to build.
-- All application templates (`cratis` — C#, Kotlin, and Java — and `cratis-aspire`) and the Chronicle client templates accept a `--Database` choice — `MongoDB` (default), `PostgreSQL`, `MsSql`, or `SQLite` — selecting which database the Chronicle kernel persists its event stores and read models to, and which read-model package the generated .NET application uses. The TypeScript application only supports `MongoDB`.
+- All application templates (`cratis` — C#, Kotlin, and Java — and `cratis-aspire`) and the Chronicle client templates accept a `--Database` choice — `MongoDB` (default), `PostgreSQL`, `MsSql`, or `SQLite` — selecting which database the Chronicle kernel persists its event stores and read models to, and how the generated .NET application reads them. The TypeScript application only supports `MongoDB`.
 
 > [!IMPORTANT]
 > The `cratis` and `cratis-aspire` templates keep selected NuGet references as `Version="*"` in the template source. Their post-creation package actions intentionally resolve those references and pin the generated project to the current latest package versions. The `cratis` template can also install frontend dependencies (yarn/pnpm/npm) as a post-creation step.

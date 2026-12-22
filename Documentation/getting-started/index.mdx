@@ -108,7 +108,7 @@ Stop the backend and the Vite server with Ctrl+C, then stop the containers and k
 docker compose stop
 ```
 
-With the default MongoDB setup, removing the Chronicle container deletes its events and read models. Run `docker compose down` only when you want to remove those containers and that default data. With `--Database SQLite`, Chronicle writes to the bind-mounted `chronicle-data` folder in your project instead; `docker compose down` leaves that folder in place. Delete the folder only when you intend to discard the SQLite data as well.
+With the default MongoDB setup, removing the Chronicle container deletes its events and read models. Run `docker compose down` only when you want to remove those containers and that default data. With `--Database SQLite`, Chronicle writes to the `chronicle-data` Docker volume instead; `docker compose down` keeps the volume, and `docker compose down -v` deletes it together with your data. If you created a SQLite application with an earlier version of the templates, see [Existing SQLite applications](/templates/cratis-web/#existing-sqlite-applications).
 
 ## Two ways to scaffold: dotnet new and cratis new
 

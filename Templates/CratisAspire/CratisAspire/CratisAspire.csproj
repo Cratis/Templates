@@ -33,10 +33,12 @@
         <PackageReference Include="Cratis.Arc.MongoDB" Version="25.*" />
     </ItemGroup>
 
+<!--#if (!cratisSqlite) -->
     <ItemGroup Condition="'$(CratisDatabase)' != 'MongoDB'">
         <PackageReference Include="Cratis.Arc.EntityFrameworkCore" Version="25.*" />
     </ItemGroup>
 
+<!--#endif -->
     <ItemGroup>
         <ProjectReference Include="..\CratisAspire.Infrastructure\CratisAspire.Infrastructure.csproj" />
     </ItemGroup>
