@@ -10,7 +10,9 @@
     <ItemGroup>
         <PackageVersion Include="Cratis" Version="25.*" />
         <PackageVersion Include="Cratis.Arc.MongoDB" Version="25.*" />
+<!--#if (!cratisSqlite) -->
         <PackageVersion Include="Cratis.Arc.EntityFrameworkCore" Version="25.*" />
+<!--#endif -->
         <PackageVersion Include="Cratis.Arc.Chronicle.Testing" Version="25.*" />
         <PackageVersion Include="Cratis.Chronicle.Testing" Version="19.*" />
         <PackageVersion Include="Cratis.Specifications" Version="5.*" />
