@@ -27,7 +27,9 @@ Use this development configuration only on a trusted machine. With default Mongo
 
 Keep MongoDB for the default walkthrough. Choose another database at creation time, in place of the first scaffold command; the alternative command below is not a next step to run inside MyStore.
 
-With a database other than MongoDB, the project references `Cratis.Arc.EntityFrameworkCore` instead of `Cratis.Arc.MongoDB`, and `appsettings.json` sets `Cratis:Chronicle:DefaultSinkTypeId` to `SQL`. Chronicle then projects read models into a table (`Listings`) in a database named `chronicle+<your event store>`, and `ConnectionStrings:Cratis` points Entity Framework Core at that database. The Chronicle container in `docker-compose.yml` stores its data in a PostgreSQL or SQL Server container, or, for SQLite, in a `chronicle-data` folder in your project that the backend reads directly:
+With a database other than MongoDB, `appsettings.json` sets `Cratis:Chronicle:DefaultSinkTypeId` to `SQL`, and Chronicle projects read models into a table (`Listings`) in a database named `chronicle+<your event store>`. The Chronicle container in `docker-compose.yml` stores its data in a PostgreSQL or SQL Server container, or, for SQLite, in files on the `chronicle-data` Docker volume.
+
+With PostgreSQL and SQL Server, the project references `Cratis.Arc.EntityFrameworkCore` instead of `Cratis.Arc.MongoDB`, and `ConnectionStrings:Cratis` points Entity Framework Core at the database. With SQLite, the project references neither: the backend reads through Chronicle, because only Chronicle may open the SQLite files. A process on your machine does not see the file locks of a process in Docker Desktop's virtual machine, so opening the same files loses or corrupts data.
 
 ```bash
 dotnet new cratis -n MyStore --Database PostgreSQL
@@ -72,7 +74,7 @@ public record Register(SomeName Name)
 
 `SomeId` is a strongly-typed identity — a `Guid`-backed value deriving from `EventSourceId<Guid>` — rather than a raw `Guid`. Every feature gets its own identity type this way instead of passing bare `Guid`s around.
 
-The `Listing` slice shows the read side: a read model projected from `Registered` events, with an observable query for all instances. `Name` maps from the event by convention, and `[SetFromContext]` copies the event source id from the event's context. This is the MongoDB variant from `Listing/Listing.cs`; the other databases query `CratisAppDbContext` instead:
+The `Listing` slice shows the read side: a read model projected from `Registered` events, with an observable query for all instances. `Name` maps from the event by convention, and `[SetFromContext]` copies the event source id from the event's context. This is the MongoDB variant from `Listing/Listing.cs`; PostgreSQL and SQL Server query `CratisAppDbContext` instead, and SQLite returns `readModels.Observe<Listing>()` from `IReadModels`:
 
 ```csharp
 [ReadModel]
@@ -120,6 +122,32 @@ The sample UI does not call `execute()` itself. `RegisterDialog.tsx` passes the 
 ## Add your first feature
 
 Start by changing the sample's registered name and following it from the command to the backend log and list. Then copy the `SomeFeature` folder shape for your own behavior: one folder per feature, one folder per slice, C# and TypeScript side by side. Keep the command, its read-side view, and the React components connected through their generated proxies; the route settings described above must stay paired when you rename the root namespace. Optional AI guidance follows this same slice structure.
+
+## Existing SQLite applications
+
+Applications created with `--Database SQLite` by an earlier version of this template mount the `./chronicle-data` folder into the Chronicle container, and the backend opens the same database file with Entity Framework Core. On Docker Desktop this can lose or corrupt data, including events. Opening the file read-only does not help: it can make Chronicle's writes fail.
+
+Updating the templates does not change your application, and your data does not move by itself. To change it:
+
+1. Stop the backend, run `docker compose down`, and make a backup copy of the `chronicle-data` folder.
+2. In `docker-compose.yml`, replace `./chronicle-data:/data` with `chronicle-data:/data`, and declare the volume at the end of the file:
+
+   ```yaml
+   volumes:
+     chronicle-data:
+   ```
+
+3. To keep your data, copy it into the volume before you start Chronicle again:
+
+   ```bash
+   docker compose create chronicle
+   docker compose cp ./chronicle-data/. chronicle:/data
+   docker compose up -d
+   ```
+
+4. Read through Chronicle. Change the query to take `IReadModels` and return `readModels.Observe<Listing>()`, do the same for your other queries, and remove the `DbContext`, the `Cratis.Arc.EntityFrameworkCore` reference, the `WithEntityFrameworkCore` call and `ConnectionStrings:Cratis`. Keep `Cratis:Chronicle:DefaultSinkTypeId` set to `SQL`. A project created now with `dotnet new cratis --Database SQLite` shows the result. `IReadModels.Observe` needs a recent Chronicle client, so update your Cratis packages if it is missing.
+
+The copy does not repair a file that is already damaged. Check your data after the move, and keep the backup until you have.
 
 ## AI assistance
 

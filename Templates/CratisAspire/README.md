@@ -64,8 +64,8 @@ dotnet new cratis-aspire --Database SQLite
 The choice determines:
 
 - How the backend reads read models: MongoDB, Entity Framework Core for PostgreSQL and SQL Server, or through Chronicle itself for SQLite. Every choice except MongoDB sets `Cratis:Chronicle:DefaultSinkTypeId` to `SQL`.
-- How the app host provisions Chronicle. It always runs the Chronicle development image, with its embedded MongoDB for the default, or storing its data in a PostgreSQL or SQL Server container or in SQLite files in a `chronicle-data` folder next to the solution.
-- Which connections the backend receives: the Chronicle address with the development client credentials, plus the embedded MongoDB, or the `chronicle+EVENT_STORE_NAME` database Chronicle projects read models into.
+- How the app host provisions Chronicle. It always runs the Chronicle development image, with its embedded MongoDB for the default, or storing its data in a PostgreSQL or SQL Server container or in SQLite files on a Docker volume named after this app host. Only Chronicle may open the SQLite files. Do not mount them into your machine or read them from your application: file locks do not cross Docker Desktop's virtual machine boundary, and the data gets lost or corrupted.
+- Which connections the backend receives: the Chronicle address with the development client credentials, plus the embedded MongoDB, or the PostgreSQL or SQL Server `chronicle+EVENT_STORE_NAME` database Chronicle projects read models into. With SQLite, the backend receives the Chronicle address only.
 
 ## AI assistance
 
@@ -90,7 +90,7 @@ CratisAspire/                             - Main web application
   CratisAspire.csproj                     - .NET project file
   Program.cs                              - Application entry point
   GlobalUsings.cs                         - Global using directives
-  CratisAspireDbContext.cs                - Entity Framework Core context for the SQL database choices
+  CratisAspireDbContext.cs                - Entity Framework Core context (PostgreSQL and SQL Server only)
   appsettings.json                        - Configuration
   package.json                            - Frontend dependencies and scripts
   tsconfig.json                           - TypeScript configuration
