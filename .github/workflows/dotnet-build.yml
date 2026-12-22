@@ -239,8 +239,12 @@ jobs:
           # the conditional csproj wiring, and the preprocessor branches compile.
           run_dotnet_new dotnet new cratis -n ValidateCratisPostgreSql -o "$validation_root/ValidateCratisPostgreSql" --Framework net11.0 --packageManager none --Database PostgreSQL --allow-scripts Yes
           build_generated_project "$validation_root/ValidateCratisPostgreSql"
+          run_dotnet_new dotnet new cratis -n ValidateCratisSqlite -o "$validation_root/ValidateCratisSqlite" --Framework net11.0 --packageManager none --Database SQLite --allow-scripts Yes
+          build_generated_project "$validation_root/ValidateCratisSqlite"
           run_dotnet_new dotnet new cratis-aspire -n ValidateCratisAspirePostgreSql -o "$validation_root/ValidateCratisAspirePostgreSql" --Framework net11.0 --Database PostgreSQL
           build_generated_project "$validation_root/ValidateCratisAspirePostgreSql"
+          run_dotnet_new dotnet new cratis-aspire -n ValidateCratisAspireSqlite -o "$validation_root/ValidateCratisAspireSqlite" --Framework net11.0 --Database SQLite
+          build_generated_project "$validation_root/ValidateCratisAspireSqlite"
 
           run_dotnet_new dotnet new cratis -n Mesta.Reporting.App -o "$validation_root/DottedCratis" --Framework net11.0 --packageManager none --allow-scripts No
           build_generated_project "$validation_root/DottedCratis"
