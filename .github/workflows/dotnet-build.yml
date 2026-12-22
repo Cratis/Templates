@@ -362,12 +362,19 @@ jobs:
           node Verification/ProjectNames/verify-project-names.mjs --name ValidateCratisPostgreSql web="$validation_root/ValidateCratisPostgreSql"
           node Verification/ProjectNames/verify-project-names.mjs --name ValidateCratisAspire aspire="$validation_root/ValidateCratisAspire"
           node Verification/ProjectNames/verify-project-names.mjs --name ValidateCratisAspirePostgreSql aspire="$validation_root/ValidateCratisAspirePostgreSql"
+          node Verification/ProjectNames/verify-project-names.mjs --name ValidateCratisSqlite web="$validation_root/ValidateCratisSqlite"
+          node Verification/ProjectNames/verify-project-names.mjs --name ValidateCratisAspireSqlite aspire="$validation_root/ValidateCratisAspireSqlite"
           node Verification/ProjectNames/verify-project-names.mjs --name ValidateChronicleConsole console="$validation_root/ValidateChronicleConsole"
           node Verification/ProjectNames/verify-project-names.mjs --name ValidateChronicleWeb chronicle-web="$validation_root/ValidateChronicleWeb"
           node Verification/ProjectNames/verify-project-names.mjs --name Mesta.Reporting.App \
             web="$validation_root/DottedCratis" web="$validation_root/DottedCratisPostgreSql" \
             aspire="$validation_root/DottedCratisAspire" console="$validation_root/DottedChronicleConsole" \
             chronicle-web="$validation_root/DottedChronicleWeb"
+
+      - name: Verify that only Chronicle opens the SQLite files
+        timeout-minutes: 10
+        shell: bash
+        run: Verification/Sqlite/verify-sqlite.sh "$validation_root/ValidateCratisSqlite" "$validation_root/ValidateCratisAspireSqlite"
 
       - name: Validate registration returns the persisted identity
         timeout-minutes: 10
