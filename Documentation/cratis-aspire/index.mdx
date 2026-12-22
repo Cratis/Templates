@@ -65,21 +65,36 @@ Use the Composition project when you need to change which services start togethe
 
 Applications created with `--Database SQLite` by an earlier version of this template share a `chronicle-data` folder between the Chronicle container and the backend. On Docker Desktop this can lose or corrupt data, including events. Opening the file read-only does not help. Your application and your data do not change when you update the templates.
 
-To change it, stop the app host and back up the `chronicle-data` folder. Then, in the Composition project, replace `WithBindMount(dataFolder, "/data")` with a named volume and remove the `ConnectionStrings__Cratis` setting for the backend:
+To change it, run these commands from the solution folder, the one that holds `chronicle-data`:
 
-```csharp
-chronicle.WithVolume(VolumeNameGenerator.Generate(chronicle, "data"), "/data");
-```
+1. Stop the app host, then back up the folder. It must include the `-wal` and `-shm` files next to each database, so copy the whole folder, and only while the app host is stopped.
 
-In the backend, make the changes described for [existing Cratis web applications](/templates/cratis-web/#existing-sqlite-applications) so that it reads through Chronicle.
+   ```bash
+   cp -a chronicle-data chronicle-data.backup
+   ```
 
-The new volume starts empty. To keep your data, start the app host once so that Docker creates the volume, stop it, and find the volume name with `docker volume ls`. Then copy the files into it, replacing what the first start created:
+2. In the Composition project, remove `.WithBindMount(dataFolder, "/data")`, the `dataFolder` lines and the `ConnectionStrings__Cratis` setting for the backend, and give Chronicle a volume with a name of your own that no other application uses:
 
-```bash
-docker run --rm -v "$PWD/chronicle-data:/from:ro" -v <volume name>:/data alpine sh -c 'find /data -maxdepth 1 -type f -delete && cp -a /from/. /data/'
-```
+   ```csharp
+   chronicle.WithVolume("mystore-chronicle-data", "/data");
+   ```
 
-The copy does not repair a file that is already damaged. Check your data after the move, and keep the backup until you have.
+3. In the backend, make the changes described for [existing Cratis web applications](/templates/cratis-web/#existing-sqlite-applications) so that it reads through Chronicle.
+
+4. Before you start the app host again, copy your data into the volume. Docker creates the volume if it does not exist:
+
+   ```bash
+   docker run --rm -v "$PWD/chronicle-data:/from:ro" -v mystore-chronicle-data:/data alpine sh -c '
+     [ -f /from/chronicle.db ] || { echo "No data in ./chronicle-data. Nothing was copied." >&2; exit 1; }
+     [ -z "$(ls -A /data)" ] || { echo "The volume is not empty. Nothing was copied." >&2; exit 1; }
+     cp -a /from/. /data/'
+   ```
+
+   The command copies only into an empty volume, and it never deletes anything. If it reports that the volume is not empty, keep that volume and choose another name, both in the Composition project and in the command. Do not start the app host before the copy has succeeded.
+
+5. Start the app host, and check your events in the Workbench and your data in the application.
+
+Keep `chronicle-data` and `chronicle-data.backup` until you have checked your events. The copy does not repair a file that is already damaged.
 
 ## AI assistance
 

@@ -127,9 +127,15 @@ Start by changing the sample's registered name and following it from the command
 
 Applications created with `--Database SQLite` by an earlier version of this template mount the `./chronicle-data` folder into the Chronicle container, and the backend opens the same database file with Entity Framework Core. On Docker Desktop this can lose or corrupt data, including events. Opening the file read-only does not help: it can make Chronicle's writes fail.
 
-Updating the templates does not change your application, and your data does not move by itself. To change it:
+Updating the templates does not change your application, and your data does not move by itself. Run these commands from your project folder, the one with `docker-compose.yml`:
 
-1. Stop the backend, run `docker compose down`, and make a backup copy of the `chronicle-data` folder.
+1. Stop the backend and the containers, then back up the folder. It must include the `-wal` and `-shm` files next to each database, so copy the whole folder, and only while everything is stopped.
+
+   ```bash
+   docker compose down
+   cp -a chronicle-data chronicle-data.backup
+   ```
+
 2. In `docker-compose.yml`, replace `./chronicle-data:/data` with `chronicle-data:/data`, and declare the volume at the end of the file:
 
    ```yaml
@@ -137,17 +143,22 @@ Updating the templates does not change your application, and your data does not 
      chronicle-data:
    ```
 
-3. To keep your data, copy it into the volume before you start Chronicle again:
+3. Copy your data into the new volume while Chronicle is still stopped:
 
    ```bash
-   docker compose create chronicle
-   docker compose cp ./chronicle-data/. chronicle:/data
-   docker compose up -d
+   docker compose run --rm --no-deps -v "$PWD/chronicle-data:/from:ro" --entrypoint sh chronicle -c '
+     [ -f /from/chronicle.db ] || { echo "No data in ./chronicle-data. Nothing was copied." >&2; exit 1; }
+     [ -z "$(find /data -type f)" ] || { echo "The volume already holds files. Nothing was copied." >&2; exit 1; }
+     cp -a /from/. /data/'
    ```
+
+   The command copies only into a volume without files, and it never deletes anything. If it reports that the volume already holds files, for example because Chronicle has already started with it, or an earlier copy stopped halfway, keep that volume. Use a new name instead, such as `chronicle-data-2`, in both places in `docker-compose.yml`, and run the command again. Do not start Chronicle before the copy has succeeded.
 
 4. Read through Chronicle. Change the query to take `IReadModels` and return `readModels.Observe<Listing>()`, do the same for your other queries, and remove the `DbContext`, the `Cratis.Arc.EntityFrameworkCore` reference, the `WithEntityFrameworkCore` call and `ConnectionStrings:Cratis`. Keep `Cratis:Chronicle:DefaultSinkTypeId` set to `SQL`. A project created now with `dotnet new cratis --Database SQLite` shows the result. `IReadModels.Observe` needs a recent Chronicle client, so update your Cratis packages if it is missing.
 
-The copy does not repair a file that is already damaged. Check your data after the move, and keep the backup until you have.
+5. Start the containers with `docker compose up -d`, start the backend, and check your events in the Workbench and your data in the application.
+
+Keep `chronicle-data` and `chronicle-data.backup` until you have checked your events. The copy does not repair a file that is already damaged.
 
 ## AI assistance
 
