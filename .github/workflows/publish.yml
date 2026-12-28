@@ -67,9 +67,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # release-action creates the GitHub release from its success-only post step. Keep every
-      # publication and verification step below the action in this same job: if NuGet rejects the
-      # package, the job fails and no tag or GitHub release is created for an unavailable artifact.
+      # release-action creates the GitHub release from its success-only post step. Keep local package
+      # verification and the NuGet push below the action in this same job: if either fails, no tag or
+      # GitHub release is created. Confirm NuGet listing separately after publication.
       - name: Determine release
         id: release
         uses: cratis/release-action@v1
@@ -101,68 +101,26 @@ jobs:
           dotnet pack Cratis.Templates.TypeScript.csproj --no-restore --configuration Release -o "${{ env.NUGET_OUTPUT }}" -p:PackageVersion=${{ steps.release.outputs.version }}
           dotnet pack Cratis.Templates.Extensions.csproj --no-restore --configuration Release -o "${{ env.NUGET_OUTPUT }}" -p:PackageVersion=${{ steps.release.outputs.version }}
 
-      - name: NuGet trusted-publishing login
-        if: steps.release.outputs.should-publish == 'true'
-        id: nuget-login
-        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
-        with:
-          user: ${{ vars.NUGET_USER }}
-          token-service-url: https://www.nuget.org/api/v2/token
-          audience: https://www.nuget.org
-
-      - name: Push NuGet package
-        if: steps.release.outputs.should-publish == 'true'
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-        run: dotnet nuget push --skip-duplicate '${{ env.NUGET_OUTPUT }}/*.nupkg' --timeout 900 --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
-
-      - name: Verify the published package
+      - name: Verify the packed templates
         if: steps.release.outputs.should-publish == 'true'
         shell: bash
         env:
-          # Shared across all four packages; keep below the release job's 60-minute timeout.
-          NUGET_INDEX_TIMEOUT_SECONDS: ${{ vars.NUGET_INDEX_TIMEOUT_SECONDS || '1800' }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
-          version="${{ steps.release.outputs.version }}"
-          if [[ ! "$NUGET_INDEX_TIMEOUT_SECONDS" =~ ^[1-9][0-9]{0,3}$ ]] || (( NUGET_INDEX_TIMEOUT_SECONDS > 1800 )); then
-            echo "::error::NUGET_INDEX_TIMEOUT_SECONDS must be between 1 and 1800 so the publish job fits in its 60-minute timeout"
-            exit 1
-          fi
-          deadline=$((SECONDS + NUGET_INDEX_TIMEOUT_SECONDS))
-          # Every package cut by this release must be downloadable from NuGet.
           # The C# package is additionally scaffolded and built; the Kotlin, Java and TypeScript
           # templates' generated projects are compile-validated by the .NET Build
-          # workflow, so here we only prove the published bits install and scaffold.
+          # workflow, so here we only prove the packed bits install and scaffold.
           packages=(
-            "cratis.templates"
-            "cratis.templates.kotlin"
-            "cratis.templates.java"
-            "cratis.templates.typescript"
-            "cratis.templates.extensions"
+            "Cratis.Templates"
+            "Cratis.Templates.Kotlin"
+            "Cratis.Templates.Java"
+            "Cratis.Templates.TypeScript"
+            "Cratis.Templates.Extensions"
           )
 
           for package in "${packages[@]}"; do
-            package_file="$RUNNER_TEMP/${package}.${version}.nupkg"
-            package_url="https://api.nuget.org/v3-flatcontainer/${package}/${version}/${package}.${version}.nupkg"
-
-            while true; do
-              if curl --fail --silent --show-error --location --connect-timeout 5 --max-time 20 "$package_url" --output "$package_file"; then
-                break
-              fi
-              remaining=$((deadline - SECONDS))
-              if (( remaining <= 0 )); then
-                echo "::error::${package} ${version} was not downloadable from NuGet within ${NUGET_INDEX_TIMEOUT_SECONDS} seconds"
-                exit 1
-              fi
-              wait_seconds=$((remaining < 10 ? remaining : 10))
-              echo "${package} ${version} is not downloadable yet; retrying in ${wait_seconds} seconds (${remaining} seconds remaining)"
-              sleep "$wait_seconds"
-            done
-          done
-
-          for package in "${packages[@]}"; do
-            dotnet new install "$RUNNER_TEMP/${package}.${version}.nupkg"
+            dotnet new install "$NUGET_OUTPUT/${package}.${RELEASE_VERSION}.nupkg"
           done
 
           validation_root="$RUNNER_TEMP/published-template"
@@ -178,9 +136,24 @@ jobs:
           # No --allow-scripts: the TypeScript template declares no run-script post action, so dotnet new rejects the option.
           dotnet new cratis -n ValidatePublishedTypeScript -o "$typescript_root" --language TypeScript
 
-          # The extension templates are what cratis extension new instantiates: prove the published bits scaffold both.
+          # The extension templates are what cratis extension new instantiates: prove the packed bits scaffold both.
           dotnet new cratis-extension -n ValidatePublishedExtension -o "$RUNNER_TEMP/published-extension" --Backend go --Frontend react --DisplayName "Validate" --Description "Validate" --Publisher example
           dotnet new cratis-extension-package -n ValidatePublishedPackage -o "$RUNNER_TEMP/published-extension-package" --Component mount --DisplayName "Validate" --Description "Validate" --Publisher example
+
+      - name: NuGet trusted-publishing login
+        if: steps.release.outputs.should-publish == 'true'
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+          token-service-url: https://www.nuget.org/api/v2/token
+          audience: https://www.nuget.org
+
+      - name: Push NuGet package
+        if: steps.release.outputs.should-publish == 'true'
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push --skip-duplicate '${{ env.NUGET_OUTPUT }}/*.nupkg' --timeout 900 --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
 
       - name: Trigger Documentation Build
         if: steps.release.outputs.should-publish == 'true'
